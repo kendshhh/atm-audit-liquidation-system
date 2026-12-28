@@ -8,9 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !validateCsrf($_POST['csrf_token'] 
 }
 
 $returnTo = trim((string) ($_POST['return_to'] ?? pageUrl('dashboard.php')));
-if (!str_starts_with($returnTo, BASE_URL . '/')) {
-    $returnTo = pageUrl('dashboard.php');
-}
+$returnTo = safeInternalPath($returnTo, pageUrl('dashboard.php'));
 $accountId = (int) ($_POST['account_id'] ?? 0);
 
 try {
@@ -25,7 +23,8 @@ try {
         flash('success', 'All visible account balances recalculated.');
     }
 } catch (Throwable $e) {
-    flash('error', 'Unable to recalculate: ' . $e->getMessage());
+    error_log('Balance recalculation failed: ' . $e->getMessage());
+    flash('error', 'Unable to recalculate the balance. Please try again.');
 }
 
 redirect($returnTo);

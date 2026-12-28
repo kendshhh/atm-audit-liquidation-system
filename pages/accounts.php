@@ -9,32 +9,57 @@ renderHeader('Accounts');
 ?>
 <div class="page-actions">
     <a class="btn btn-primary-soft" href="<?= pageUrl('transfers.php') ?>"><i class="bi bi-arrow-left-right"></i> Make Transfer</a>
+    <a class="btn btn-soft" href="<?= pageUrl('deposits.php') ?>"><i class="bi bi-plus-circle"></i> View Deposits</a>
 </div>
-<div class="row g-4">
-    <?php foreach ($accounts as $account): $s = accountStats((int) $account['id']); ?>
-        <div class="col-12 col-xl-6">
-            <div class="glass-card account-card">
-                <h2><?= e($account['account_name']) ?></h2>
-                <div class="large-balance"><?= money($account['current_balance']) ?></div>
-                <div class="metric-grid">
-                    <div><span>Deposits</span><strong><?= money($s['deposited']) ?></strong></div>
-                    <div><span>Paid</span><strong><?= money($s['paid']) ?></strong></div>
-                    <div><span>Withdrawn</span><strong><?= money($s['withdrawn']) ?></strong></div>
-                    <div><span>Pending</span><strong><?= money($s['pending']) ?></strong></div>
-                    <div><span>Not Yet Paid</span><strong><?= money($s['not_yet_paid']) ?></strong></div>
-                    <div><span>Saved</span><strong><?= money($s['saved']) ?></strong></div>
-                </div>
-                <?php $summary = reconciliationSummary((int) $account['id']); ?>
-                <div class="mt-3 small text-muted">
-                    Latest reconciliation: <?= $summary['has_record'] ? e($summary['reconciliation_date']) . ' / ' . e($summary['label']) . ' / ' . money($summary['difference']) : 'No reconciliation yet' ?>
-                </div>
-                <div class="d-flex gap-2 flex-wrap mt-3">
-                    <a href="<?= pageUrl('deposits.php?account_id=' . (int) $account['id']) ?>" class="btn btn-soft">View Deposits</a>
-                    <a href="<?= pageUrl('allocations.php?account_id=' . (int) $account['id']) ?>" class="btn btn-soft">View Payables</a>
-                    <a href="<?= pageUrl('reconciliation.php?account_id=' . (int) $account['id']) ?>" class="btn btn-soft">Reconcile</a>
-                </div>
-            </div>
+<section class="glass-card account-comparison" aria-labelledby="accountComparisonTitle">
+    <div class="section-title-row">
+        <div>
+            <div class="eyebrow">Account comparison</div>
+            <h2 id="accountComparisonTitle">Balances and money movement</h2>
+            <p>Compare deposits, payments and transfers across the accounts available to you.</p>
         </div>
-    <?php endforeach; ?>
-</div>
+        <span class="scope-count"><?= e(count($accounts) . ' account' . (count($accounts) === 1 ? '' : 's')) ?></span>
+    </div>
+    <div class="table-responsive">
+        <table class="table soft-table account-compare-table">
+            <thead><tr><th>ATM account</th><th>Current balance</th><th>Deposits</th><th>Payments</th><th>Transferred</th><th>Remaining due</th><th>Latest reconciliation</th><th>Open records</th></tr></thead>
+            <tbody>
+            <?php foreach ($accounts as $account): $s = accountStats((int) $account['id']); $summary = reconciliationSummary((int) $account['id']); ?>
+                <tr>
+                    <td class="account-cell">
+                        <div class="account-cell-inner">
+                            <span class="account-mark"><i class="bi bi-bank"></i></span>
+                            <div>
+                                <strong><?= e($account['account_name']) ?></strong>
+                                <small><?= isAdmin() ? 'Available for comparison' : 'Assigned to your profile' ?></small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="account-balance"><?= money($s['balance']) ?></span></td>
+                    <td><?= money($s['deposited']) ?></td>
+                    <td><?= money($s['paid']) ?></td>
+                    <td><?= money($s['transferred']) ?></td>
+                    <td><?= money($s['remaining_due']) ?></td>
+                    <td>
+                        <?php if ($summary['has_record']): ?>
+                            <span class="status-pill <?= $summary['label'] === 'Balanced' ? 'status-balanced' : 'status-needs-review' ?>"><?= e($summary['label']) ?></span>
+                            <small class="d-block text-muted mt-1"><?= e($summary['reconciliation_date']) ?> · Difference <?= money($summary['difference']) ?></small>
+                        <?php else: ?>
+                            <span class="text-muted">No reconciliation yet</span>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <div class="account-actions">
+                            <a class="btn btn-soft" href="<?= pageUrl('deposits.php?account_id=' . (int) $account['id']) ?>">Deposits</a>
+                            <a class="btn btn-soft" href="<?= pageUrl('allocations.php?account_id=' . (int) $account['id']) ?>">Payables</a>
+                            <a class="btn btn-soft" href="<?= pageUrl('reconciliation.php?account_id=' . (int) $account['id']) ?>">Reconcile</a>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (!$accounts): ?><tr><td colspan="8"><div class="empty-state">No ATM accounts are available in your scope.</div></td></tr><?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
 <?php renderFooter(); ?>

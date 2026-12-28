@@ -1,4 +1,4 @@
-# ATM Audit and Liquidation Management System
+# VaultLedger — ATM Audit & Liquidation
 
 Website-based PHP/MySQL school project for tracking ATM deposits, fund allocations, payables, transfers, reconciliation, and liquidation reports.
 
@@ -51,10 +51,11 @@ atm-audit-liquidation-system/
 1. Copy this folder to `C:/xampp/htdocs/atm-audit-liquidation-system`.
 2. Start Apache and MySQL in XAMPP.
 3. Open `http://localhost/phpmyadmin`.
-4. Import `database.sql`.
-5. Open `http://localhost/atm-audit-liquidation-system`.
+4. Import `database.sql` into the local database.
+5. Copy `.env.development.example` to `.env` and set `APP_BASE_URL` and local database values.
+6. Open `http://localhost/atm-audit-liquidation-system`.
 
-If the default users or ATM accounts are missing in an existing database, import `seed.sql` in the same database to restore them.
+`database.sql` only creates the schema. The app adds local demo accounts only when `APP_ENV=development`. Never import `seed.sql`; it is a legacy compatibility note.
 
 ## Public Deployment
 
@@ -62,13 +63,14 @@ GitHub stores the source code only. This app needs PHP and MySQL to run publicly
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for public hosting steps.
 
-## Fixed Login Accounts
+## Local Development Accounts
 
+- These demo accounts are created only when `APP_ENV=development`. Do not use these passwords on a public deployment.
 - Admin: `ADMIN` / `Admin123`
 - Kendra: `Kendra` / `Kendra123`
 - Roberto: `Roberto` / `Roberto123`
 
-## Default ATM Accounts
+## Local Demo ATM Accounts
 
 - Kendra Abellana ATM Account
 - Roberto Abellana ATM Account
@@ -79,7 +81,14 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for public hosting steps.
 - Regular users can only view and use their assigned ATM account.
 - Kendra is assigned to Kendra Abellana ATM Account.
 - Roberto is assigned to Roberto Abellana ATM Account.
-- Public account registration is disabled; only default seeded users can sign in.
+- Public account registration is disabled. Admins create staff accounts from Settings.
+- Production starts without demo staff accounts. Set `ADMIN_INITIAL_PASSWORD` to create the first admin, then change it after first sign-in.
+
+## Security and AI
+
+- Production requires `APP_ENV=production`, a 64-character application key, and non-root database credentials.
+- Login throttling, CSRF checks, secure session cookies, password rotation, and account-scoped reports are enabled.
+- The OpenAI assistant is disabled until `OPENAI_API_KEY` is configured on the server. When a user asks a question, the app sends the question plus aggregate balances and ledger totals for that user's permitted accounts. It excludes account names, notes, and individual ledger entries.
 
 ## Main Flow
 

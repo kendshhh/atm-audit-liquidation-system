@@ -1,119 +1,52 @@
-# Public Deployment Guide
+# Production Deployment
 
-This project is a PHP + MySQL web app. It cannot run on GitHub Pages because GitHub Pages only serves static files.
+The app needs PHP 8+, MySQL or MariaDB, and HTTPS. GitHub Pages cannot run it. Railway, a managed PHP host, or a VPS can host it.
 
-## Recommended Hosting
+## Database
 
-Use any public host that supports:
+1. Create a new database and a dedicated application user. Do not use MySQL `root` for the web app.
+2. Grant that database user access only to the app database.
+3. Import `database.sql` into the new database. It creates the schema and does not load demo users or sample financial records.
+4. Do not import `seed.sql`.
 
-- PHP 8+
-- MySQL or MariaDB
-- phpMyAdmin or MySQL import
-- Environment variables or editable PHP files
+## Production Environment
 
-Typical options are cPanel shared hosting, Hostinger, Namecheap shared hosting, InfinityFree, Railway with a PHP setup, or any VPS with Apache/Nginx + PHP + MySQL.
-
-## Files to Upload
-
-Upload everything in this repository except:
-
-- `.git/`
-- `vendor/` if your host can run `composer install`
-- `exports/`
-- `uploads/`
-- `.env`
-
-If your host cannot run Composer, upload `vendor/` too.
-
-## Database Setup
-
-1. Create a MySQL database on the host.
-2. Create a database user and password.
-3. Import `database.sql` into that database.
-
-## Configure the App
-
-Set these environment variables on the host if supported:
+Set these values in your hosting provider's secret environment settings. Keep `.env` out of Git and the public web root.
 
 ```text
+APP_ENV=production
 APP_BASE_URL=
-DB_HOST=your_mysql_host
+APP_SECURITY_KEY=<at least 64 random characters>
+DB_HOST=<database host>
 DB_PORT=3306
-DB_NAME=your_database_name
-DB_USER=your_database_user
-DB_PASS=your_database_password
+DB_NAME=<database name>
+DB_USER=<dedicated database user>
+DB_PASS=<database password>
+ADMIN_INITIAL_PASSWORD=<unique temporary password, at least 16 characters>
+OPENAI_MODEL=gpt-6.3-astra
+OPENAI_API_KEY=<server-side OpenAI API key, optional>
 ```
 
-For a domain root deployment, keep `APP_BASE_URL` empty.
+Use an empty `APP_BASE_URL` at the domain root. For a subfolder deployment, use the subfolder path such as `/atm-audit-liquidation-system`.
 
-For a subfolder deployment, set it to the subfolder path, for example:
+`APP_SECURITY_KEY` should be generated with a password manager or a cryptographically secure random generator. Store it as a secret. On the first database connection, the app creates the `ADMIN` user from `ADMIN_INITIAL_PASSWORD` and requires a password change at first login. Delete `ADMIN_INITIAL_PASSWORD` from the hosting environment after that account exists. Do not use the local demo accounts in production.
 
-```text
-APP_BASE_URL=/atm-audit-liquidation-system
-```
+If `OPENAI_API_KEY` is not set, the assistant remains unavailable. When enabled, a signed-in user can send a question and aggregate account balances and ledger totals for their access scope. Account names, notes, and individual entries are not sent. Use a key with an appropriate spending limit in the OpenAI project.
 
-If your host does not support environment variables, edit `config/database.php` and replace the default values in the `define(...)` lines.
+## Deploy
 
-## Fixed Logins
+1. Upload or connect the repository. Exclude `.git/`, `.runtime/`, `.env`, and local exports.
+2. Configure the production environment variables above.
+3. Open the HTTPS site and sign in as `ADMIN` with the temporary password from your secret store.
+4. Change that password immediately. Create staff accounts from Settings and assign each user to an ATM account.
+5. Remove the temporary admin password from the hosting provider's environment settings.
 
-- Admin: `ADMIN` / `Admin123`
-- Kendra: `Kendra` / `Kendra123`
-- Roberto: `Roberto` / `Roberto123`
+The repository includes `.htaccess` rules that deny web access to environment files, SQL files, repository metadata, and dependency sources on Apache hosts that allow overrides. Keep those rules enabled. Vercel routes also block source and SQL artifacts.
 
-Change these passwords after deployment if the site will be publicly accessible.
+## Railway
 
-## Persistent Hosting: Railway (Recommended)
+The repository includes a Dockerfile and `railway.toml`. Add a MySQL service, set the web service variables from its connection values, set `APP_ENV=production`, and add `APP_SECURITY_KEY` and `ADMIN_INITIAL_PASSWORD`. Railway's database import can use `database.sql` once. Do not load `seed.sql`.
 
-This repository is now deployment-ready for Railway using Docker.
+## cPanel or Shared Hosting
 
-### 1) Create Railway Project
-
-1. Go to Railway dashboard and create a new project from GitHub.
-2. Select this repository.
-3. Railway will detect `railway.toml` and `Dockerfile`.
-
-### 2) Add MySQL Service
-
-1. In the same Railway project, add a MySQL service.
-2. Open MySQL service variables and copy:
-	- host
-	- port
-	- database
-	- user
-	- password
-
-### 3) Configure Web Service Variables
-
-Set these variables in the web service:
-
-```text
-APP_BASE_URL=
-DB_HOST=<mysql host>
-DB_PORT=<mysql port>
-DB_NAME=<mysql database>
-DB_USER=<mysql user>
-DB_PASS=<mysql password>
-```
-
-Use empty `APP_BASE_URL` for root-domain deployment.
-
-### 4) Import Database
-
-Use Railway MySQL connect string in a local client and import:
-
-1. `database.sql`
-2. `seed.sql`
-
-### 5) Deploy and Open URL
-
-1. Trigger deploy from Railway.
-2. Open generated Railway domain.
-3. Verify login page at `/auth/login.php`.
-
-## Persistent Hosting: Shared Hosting (cPanel)
-
-1. Create MySQL database and user.
-2. Import `database.sql` then `seed.sql` via phpMyAdmin.
-3. Upload project files to `public_html` (or subfolder).
-4. Set `APP_BASE_URL` to empty for root deploy, or `/subfolder` if needed.
-5. Set DB credentials in environment manager or `config/database.php`.
+Create a database and non-root database user, import `database.sql`, upload the app, and set production values in the host's environment manager. Confirm that Apache `.htaccess` overrides are enabled and that the generated domain redirects to HTTPS.

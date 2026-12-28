@@ -6,12 +6,16 @@
   },
   "routes": [
     {
-      "src": "/assets/(.*)",
-      "dest": "/assets/$1"
+      "src": "^/(?:config|vendor|\\.git|\\.runtime)(?:/.*)?$",
+      "status": 404
     },
     {
-      "src": "/vendor/(.*)",
-      "dest": "/vendor/$1"
+      "src": "^/(?:\\.env(?:\\..*)?|\\.gitignore|\\.dockerignore|database\\.sql|seed\\.sql|composer\\.(?:json|lock)|Dockerfile|README\\.md|DEPLOYMENT\\.md|railway\\.toml|cloudflared-quick\\.yml)$",
+      "status": 404
+    },
+    {
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
     },
     {
       "src": "/exports/(.*)",

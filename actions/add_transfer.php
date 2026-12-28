@@ -40,6 +40,7 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    error_log('Transfer creation failed: ' . $e->getMessage());
     flash('error', 'Unable to save transfer.');
 }
 

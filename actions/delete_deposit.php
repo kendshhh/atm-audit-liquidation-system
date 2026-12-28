@@ -85,7 +85,8 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    flash('error', 'Unable to delete deposit: ' . $e->getMessage());
+    error_log('Deposit deletion failed: ' . $e->getMessage());
+    flash('error', 'Unable to delete the deposit. Please try again.');
 }
 
 redirect(pageUrl('deposits.php'));

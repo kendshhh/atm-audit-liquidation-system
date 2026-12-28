@@ -144,7 +144,14 @@ try {
     if (db()->inTransaction()) {
         db()->rollBack();
     }
-    flash('error', $e->getMessage());
+    error_log('Allocation status update failed: ' . $e->getMessage());
+    $message = $e->getMessage();
+    $safeMessages = [
+        'For Partially Paid, amount paid must be greater than 0 and less than the allocated amount.',
+        'Enter the actual amount paid for this status.',
+        'Insufficient account balance for this status change.',
+    ];
+    flash('error', in_array($message, $safeMessages, true) ? $message : 'Unable to update the payable. Review the entries and try again.');
 }
 
 redirect(pageUrl('allocations.php'));

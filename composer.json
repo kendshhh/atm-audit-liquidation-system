@@ -1,6 +1,6 @@
 {
   "name": "school/atm-audit-liquidation-system",
-  "description": "ATM Audit and Liquidation Management System",
+  "description": "VaultLedger — ATM Audit and Liquidation Management System",
   "type": "project",
   "require": {
     "php": ">=8.0",

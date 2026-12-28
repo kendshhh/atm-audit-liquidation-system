@@ -36,9 +36,9 @@ $selectedAccount = $accountId > 0 ? findAccount($accountId) : null;
 
 $depositWhere = ' WHERE d.deleted_at IS NULL';
 $depositParams = [];
-if ($accountId > 0) {
+if ($accountId > 0 || !isAdmin()) {
     $depositWhere .= ' AND d.account_id = :account_id';
-    $depositParams['account_id'] = $accountId;
+    $depositParams['account_id'] = $accountId > 0 ? $accountId : (currentUserAccountId() ?? 0);
 }
 if ($dateFrom !== '') {
     $depositWhere .= ' AND d.deposit_date >= :date_from';
@@ -51,9 +51,9 @@ if ($dateTo !== '') {
 
 $allocationWhere = ' WHERE a.deleted_at IS NULL';
 $allocationParams = [];
-if ($accountId > 0) {
+if ($accountId > 0 || !isAdmin()) {
     $allocationWhere .= ' AND a.account_id = :account_id';
-    $allocationParams['account_id'] = $accountId;
+    $allocationParams['account_id'] = $accountId > 0 ? $accountId : (currentUserAccountId() ?? 0);
 }
 if ($dateFrom !== '') {
     $allocationWhere .= ' AND DATE(a.created_at) >= :date_from';
@@ -66,9 +66,9 @@ if ($dateTo !== '') {
 
 $txnWhere = ' WHERE t.deleted_at IS NULL';
 $txnParams = [];
-if ($accountId > 0) {
+if ($accountId > 0 || !isAdmin()) {
     $txnWhere .= ' AND t.account_id = :account_id';
-    $txnParams['account_id'] = $accountId;
+    $txnParams['account_id'] = $accountId > 0 ? $accountId : (currentUserAccountId() ?? 0);
 }
 if ($dateFrom !== '') {
     $txnWhere .= ' AND t.transaction_date >= :date_from';
@@ -127,7 +127,7 @@ renderHeader('Reports');
             <input type="date" name="date_to" class="form-control" value="<?= e($dateTo) ?>">
         </div>
         <div class="col-md-2 d-grid"><button class="btn btn-primary-soft">Generate</button></div>
-        <div class="col-md-2 d-grid"><button class="btn btn-soft" onclick="window.print()" type="button"><i class="bi bi-printer"></i> Print</button></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-soft" data-print-page type="button"><i class="bi bi-printer"></i> Print</button></div>
         <div class="col-md-2 d-grid"><a class="btn btn-soft" href="<?= actionUrl('export_report.php') ?>?<?= http_build_query(array_merge($queryBase, ['format' => 'pdf'])) ?>">Export PDF</a></div>
         <div class="col-md-2 d-grid"><a class="btn btn-soft" href="<?= actionUrl('export_report.php') ?>?<?= http_build_query(array_merge($queryBase, ['format' => 'xlsx'])) ?>">Export Excel</a></div>
         <div class="col-md-2 d-grid"><a class="btn btn-soft" href="<?= actionUrl('export_report.php') ?>?<?= http_build_query(array_merge($queryBase, ['format' => 'csv'])) ?>">Export CSV</a></div>

@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T12:12:59Z",
+  "title": "Design System: VaultLedger",
+  "extensions": {
+    "colorMeta": {
+      "emerald": {
+        "role": "primary",
+        "displayName": "Emerald",
+        "canonical": "#167657",
+        "tonalRamp": [
+          "#082d22",
+          "#0e4b37",
+          "#167657",
+          "#33916f",
+          "#65ad8d",
+          "#9bcab3",
+          "#c4e1d1",
+          "#f0f8f3"
+        ]
+      },
+      "forest-deep": {
+        "role": "neutral",
+        "displayName": "Deep forest",
+        "canonical": "#10362D",
+        "tonalRamp": [
+          "#071b16",
+          "#0a2821",
+          "#10362D",
+          "#2b5348",
+          "#55766c",
+          "#879e96",
+          "#bdc9c4",
+          "#f0f3f2"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#F3F6F4",
+        "tonalRamp": [
+          "#17211c",
+          "#35413a",
+          "#59645e",
+          "#7d8781",
+          "#a0a8a3",
+          "#c1c8c4",
+          "#dce2de",
+          "#F3F6F4"
+        ]
+      },
+      "copper": {
+        "role": "secondary",
+        "displayName": "Copper",
+        "canonical": "#B66B32",
+        "tonalRamp": [
+          "#3c1d0a",
+          "#673713",
+          "#8e4d20",
+          "#B66B32",
+          "#c88656",
+          "#d9a581",
+          "#e9c5ad",
+          "#f8eee6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Balance",
+        "purpose": "Tabular financial totals in the dashboard and account comparison."
+      },
+      "label": {
+        "displayName": "Ledger label",
+        "purpose": "Compact scope, table and metadata labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ledger-card",
+        "value": "0 12px 32px rgba(20, 48, 38, 0.07)",
+        "purpose": "Separate a white work surface from the paper ground."
+      },
+      {
+        "name": "modal",
+        "value": "0 24px 64px rgba(10, 30, 20, 0.2)",
+        "purpose": "Lift active dialogs above the ledger workspace."
+      }
+    ],
+    "motion": [
+      {
+        "name": "navigation-standard",
+        "value": "180ms ease",
+        "purpose": "Sidebar open, close and width changes."
+      },
+      {
+        "name": "control-feedback",
+        "value": "140ms ease",
+        "purpose": "Button hover and focus surface changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "420px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      },
+      {
+        "name": "drawer",
+        "value": "991px"
+      },
+      {
+        "name": "wide",
+        "value": "1199px"
+      },
+      {
+        "name": "dashboard-stack",
+        "value": "1399px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Use for the main task action, such as adding a deposit.",
+      "html": "<button class=\"ds-button-primary\">Add deposit</button>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #167657;border-radius:6px;background:#167657;color:#fff;font:680 13px system-ui,sans-serif}.ds-button-primary:hover{background:#164a3c;border-color:#164a3c}.ds-button-primary:focus-visible{outline:3px solid #65ad8d;outline-offset:2px}.ds-button-primary:active{background:#10362d}.ds-button-primary:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Use for a direct secondary route or cancel action.",
+      "html": "<button class=\"ds-button-secondary\">View transfers</button>",
+      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #b9c8c0;border-radius:6px;background:#fff;color:#1a2722;font:680 13px system-ui,sans-serif}.ds-button-secondary:hover{background:#edf3f0;border-color:#167657}.ds-button-secondary:focus-visible{outline:3px solid #65ad8d;outline-offset:2px}.ds-button-secondary:active{background:#e0f1e9}.ds-button-secondary:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Scope Chip",
+      "kind": "chip",
+      "refersTo": "scope-chip",
+      "description": "Show the account set that the current view can access.",
+      "html": "<span class=\"ds-scope-chip\">All ATM accounts</span>",
+      "css": ".ds-scope-chip{display:inline-flex;align-items:center;min-height:40px;padding:6px 11px;border:1px solid #b6d8c7;border-radius:6px;background:#e0f1e9;color:#167657;font:700 12px system-ui,sans-serif}"
+    },
+    {
+      "name": "Ledger Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Hold a focused task or record summary on a white surface.",
+      "html": "<section class=\"ds-ledger-card\"><strong>Account total</strong><p>₱ 128,400.00</p></section>",
+      "css": ".ds-ledger-card{padding:22px;border:1px solid #d8e1dc;border-radius:10px;background:#fff;color:#1a2722;box-shadow:0 12px 32px rgba(20,48,38,.07);font:14px/1.5 system-ui,sans-serif}.ds-ledger-card strong{font-weight:720}.ds-ledger-card p{margin:8px 0 0;color:#167657;font-variant-numeric:tabular-nums;font-size:24px;font-weight:750}"
+    },
+    {
+      "name": "Ledger Input",
+      "kind": "input",
+      "refersTo": "form-control",
+      "description": "Use for dates, account selection and transaction values.",
+      "html": "<label class=\"ds-field\"><span>Amount</span><input type=\"text\" value=\"2500.00\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;color:#1a2722;font:650 12px system-ui,sans-serif}.ds-field input{min-height:42px;padding:9px 12px;border:1px solid #b9c8c0;border-radius:6px;background:#fff;color:#1a2722;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-field input:focus-visible{outline:3px solid #9bcab3;border-color:#167657;outline-offset:1px}.ds-field input:disabled{background:#edf3f0;color:#5f6d67}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Group routes in the deep forest rail and mark the current page.",
+      "html": "<a class=\"ds-nav-item ds-nav-item-active\" href=\"#accounts\">Accounts</a>",
+      "css": ".ds-nav-item{display:flex;align-items:center;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:6px;color:#c0d1c8;font:600 13px system-ui,sans-serif;text-decoration:none}.ds-nav-item:hover{background:rgba(255,255,255,.08);color:#fff}.ds-nav-item-active{background:rgba(228,245,235,.12);border-color:rgba(200,232,213,.16);box-shadow:inset 3px 0 #70c39a;color:#fff}.ds-nav-item:focus-visible{outline:3px solid #9bcab3;outline-offset:2px}"
+    },
+    {
+      "name": "Account Comparison Record",
+      "kind": "custom",
+      "refersTo": "account-row",
+      "description": "Keep one account per row and align all financial values.",
+      "html": "<div class=\"ds-account-row\"><strong>North ATM</strong><span>₱ 128,400.00</span><span>₱ 14,000.00 deposits</span></div>",
+      "css": ".ds-account-row{display:grid;grid-template-columns:minmax(160px,1.2fr) repeat(2,minmax(120px,1fr));gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid #d8e1dc;background:#fff;color:#1a2722;font:12px system-ui,sans-serif}.ds-account-row strong{font-weight:700}.ds-account-row span{font-variant-numeric:tabular-nums}.ds-account-row:hover{background:#edf3f0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Security Engraving",
+    "overview": "VaultLedger treats each balance and movement as a record that can be checked. The interface uses fine engraved rules, aligned figures and deliberate marks to make a comparison feel exact. Linework frames the information and stays out of its way.\n\nUse the same account language throughout the dashboard, ledgers, reports and settings. Admins compare all accounts in their scope; staff work within their assigned account. The central visual signature is a fine-line account mark paired with tabular monetary figures.",
+    "keyCharacteristics": [
+      "Engraved line detail with restrained use around balances and section boundaries",
+      "Cool ledger white, ink, emerald and copper",
+      "Flat surfaces, direct labels and aligned amounts",
+      "Clear all-account scope for admins and assigned-account scope for staff"
+    ],
+    "rules": [
+      {
+        "name": "Marked Figure",
+        "body": "Tabular figures carry the financial information; a line or status mark adds meaning only when it has a defined role.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use emerald for the primary action and account marks.",
+      "Do align monetary figures with tabular numerals.",
+      "Do keep account scope visible in the global header.",
+      "Do use engraved line detail to frame a real balance or account grouping."
+    ],
+    "donts": [
+      "Don't place decorative linework behind text or controls.",
+      "Don't use glass blur on cards, navigation or modal surfaces.",
+      "Don't encode a financial status with color alone.",
+      "Don't reveal another account in a staff view."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "71b7671f4046b031a05da856b879b0677d531ffa7c2a16d55d92c694445d6a1d"
+  }
+}

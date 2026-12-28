@@ -1,31 +1,20 @@
 CREATE DATABASE IF NOT EXISTS atm_audit_liquidation CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE atm_audit_liquidation;
 
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS reconciliations;
-DROP TABLE IF EXISTS audit_logs;
-DROP TABLE IF EXISTS transfers;
-DROP TABLE IF EXISTS transactions;
-DROP TABLE IF EXISTS allocations;
-DROP TABLE IF EXISTS deposits;
-DROP TABLE IF EXISTS accounts;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS php_sessions;
-SET FOREIGN_KEY_CHECKS = 1;
-
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(120) NOT NULL,
     username VARCHAR(60) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('Admin', 'User') NOT NULL DEFAULT 'User',
     account_id INT NULL,
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at DATETIME NULL,
     INDEX idx_users_account (account_id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE accounts (
+CREATE TABLE IF NOT EXISTS accounts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     account_name VARCHAR(160) NOT NULL UNIQUE,
     current_balance DECIMAL(15,2) NOT NULL DEFAULT 0.00,
@@ -33,7 +22,7 @@ CREATE TABLE accounts (
     deleted_at DATETIME NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE deposits (
+CREATE TABLE IF NOT EXISTS deposits (
     id INT AUTO_INCREMENT PRIMARY KEY,
     account_id INT NOT NULL,
     deposit_date DATE NOT NULL,
@@ -47,7 +36,7 @@ CREATE TABLE deposits (
     INDEX idx_deposits_account_date (account_id, deposit_date)
 ) ENGINE=InnoDB;
 
-CREATE TABLE allocations (
+CREATE TABLE IF NOT EXISTS allocations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     deposit_id INT NULL,
     account_id INT NOT NULL,
@@ -68,7 +57,7 @@ CREATE TABLE allocations (
     INDEX idx_allocations_category (category)
 ) ENGINE=InnoDB;
 
-CREATE TABLE transfers (
+CREATE TABLE IF NOT EXISTS transfers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     from_account_id INT NOT NULL,
     to_account_id INT NULL,
@@ -84,7 +73,7 @@ CREATE TABLE transfers (
     INDEX idx_transfers_date (transfer_date)
 ) ENGINE=InnoDB;
 
-CREATE TABLE transactions (
+CREATE TABLE IF NOT EXISTS transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     account_id INT NOT NULL,
     transaction_date DATE NOT NULL,
@@ -109,7 +98,7 @@ CREATE TABLE transactions (
     INDEX idx_transactions_type (transaction_type)
 ) ENGINE=InnoDB;
 
-CREATE TABLE audit_logs (
+CREATE TABLE IF NOT EXISTS audit_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
     action VARCHAR(80) NOT NULL,
@@ -122,7 +111,7 @@ CREATE TABLE audit_logs (
     INDEX idx_audit_created (created_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE reconciliations (
+CREATE TABLE IF NOT EXISTS reconciliations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     account_id INT NOT NULL,
     reconciliation_date DATE NOT NULL,
@@ -137,47 +126,29 @@ CREATE TABLE reconciliations (
     CONSTRAINT fk_reconciliations_user FOREIGN KEY (created_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE php_sessions (
+CREATE TABLE IF NOT EXISTS php_sessions (
     id VARCHAR(128) NOT NULL PRIMARY KEY,
     session_data MEDIUMTEXT NOT NULL,
     expires_at DATETIME NOT NULL,
     INDEX idx_php_sessions_expires (expires_at)
 ) ENGINE=InnoDB;
 
-INSERT INTO users (full_name, username, password, role, account_id) VALUES
-('System Administrator', 'ADMIN', '$2y$10$mSe7lGQwkO.ksDSev71atup4fitix7VDUjQNQuDbRhrTcZ2ArTgqm', 'Admin', NULL),
-('Kendra Abellana', 'Kendra', '$2y$10$glR3e7LigDMtI82as4VuN.DLaHUzh6Wy8zhLZ7fB6b/YofvvbTKOC', 'User', 1),
-('Roberto Abellana', 'Roberto', '$2y$10$q6PhtTJNRDbNkJWYblFkhewVjbKbYlQnQSL2DjoE2s4EWrl2Qfp2.', 'User', 2);
+CREATE TABLE IF NOT EXISTS login_attempts (
+    username_hash CHAR(64) NOT NULL,
+    ip_hash CHAR(64) NOT NULL,
+    failed_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    window_started_at DATETIME NOT NULL,
+    blocked_until DATETIME NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (username_hash, ip_hash),
+    INDEX idx_login_attempts_blocked_until (blocked_until)
+) ENGINE=InnoDB;
 
-INSERT INTO accounts (account_name, current_balance) VALUES
-('Kendra Abellana ATM Account', 0.00),
-('Roberto Abellana ATM Account', 0.00);
+CREATE TABLE IF NOT EXISTS ai_usage_limits (
+    user_id INT NOT NULL PRIMARY KEY,
+    request_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    window_started_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
 
-ALTER TABLE users
-    ADD CONSTRAINT fk_users_account FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL;
-
-INSERT INTO deposits (account_id, deposit_date, total_amount, notes, created_by) VALUES
-(1, CURDATE(), 10000.00, 'Initial Kendra deposit with allocations', 1),
-(2, CURDATE(), 8000.00, 'Initial Roberto deposit with allocations', 1);
-
-INSERT INTO allocations (deposit_id, account_id, purpose, category, allocated_amount, amount_paid, remaining_amount, status, notes) VALUES
-(1, 1, 'Food Budget', 'Food', 1500.00, 0.00, 1500.00, 'Not Yet Paid', 'Weekly food budget'),
-(1, 1, 'Car Maintenance', 'Car', 3000.00, 1000.00, 2000.00, 'Partially Paid', 'Initial payment done'),
-(1, 1, 'Emergency Savings', 'Savings', 2500.00, 0.00, 2500.00, 'Saved', 'Reserved funds'),
-(1, 1, 'Utilities', 'Utilities', 3000.00, 3000.00, 0.00, 'Paid', 'Paid already'),
-(2, 2, 'Family Support', 'Family Support', 2000.00, 0.00, 2000.00, 'Pending', 'Waiting confirmation'),
-(2, 2, 'Grocery', 'Grocery', 1500.00, 1500.00, 0.00, 'Withdrawn', 'Cash withdrawn for grocery'),
-(2, 2, 'Borrowed Tracking', 'Borrowed', 1000.00, 0.00, 1000.00, 'Borrowed', 'Borrowed funds record'),
-(2, 2, 'Personal Savings', 'Savings', 3500.00, 0.00, 3500.00, 'Saved', 'Reserved');
-
-INSERT INTO transactions (account_id, transaction_date, transaction_type, category, amount, description, status, related_deposit_id, created_by) VALUES
-(1, CURDATE(), 'Deposit', 'Deposit', 10000.00, 'Initial Kendra deposit', 'Completed', 1, 1),
-(2, CURDATE(), 'Deposit', 'Deposit', 8000.00, 'Initial Roberto deposit', 'Completed', 2, 1);
-
-INSERT INTO transactions (account_id, transaction_date, transaction_type, category, amount, description, status, related_allocation_id, created_by) VALUES
-(1, CURDATE(), 'Payment', 'Utilities', 3000.00, 'Utilities paid', 'Paid', 4, 1),
-(1, CURDATE(), 'Payment', 'Car', 1000.00, 'Car Maintenance partially paid', 'Partially Paid', 2, 1),
-(2, CURDATE(), 'Withdrawal', 'Grocery', 1500.00, 'Cash withdrawn for grocery', 'Withdrawn', 6, 1);
-
-UPDATE accounts SET current_balance = 6000.00 WHERE id = 1;
-UPDATE accounts SET current_balance = 6500.00 WHERE id = 2;
+-- Schema only. The application creates the local development demo users or a one-time production admin.

@@ -4,6 +4,7 @@ requireLogin();
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 $accountId = (int) ($_GET['account_id'] ?? 0);
 $format = strtolower(trim((string) ($_GET['format'] ?? 'csv')));
@@ -47,9 +48,9 @@ $periodLabel = ($dateFrom !== '' || $dateTo !== '')
 
 $params = [];
 $where = 'WHERE t.deleted_at IS NULL';
-if ($accountId > 0) {
+if ($accountId > 0 || !isAdmin()) {
     $where .= ' AND t.account_id = :account_id';
-    $params['account_id'] = $accountId;
+    $params['account_id'] = $accountId > 0 ? $accountId : (currentUserAccountId() ?? 0);
 }
 if ($dateFrom !== '') {
     $where .= ' AND t.transaction_date >= :date_from';
@@ -79,7 +80,7 @@ if ($format === 'xlsx') {
     $sheet = $spreadsheet->getActiveSheet();
     $sheet->setTitle('Report');
 
-    $sheet->setCellValue('A1', 'ATM Audit and Liquidation Report');
+    $sheet->setCellValue('A1', 'VaultLedger — ATM Audit & Liquidation Report');
     $sheet->setCellValue('A2', 'Scope: ' . $scopeLabel);
     $sheet->setCellValue('A3', 'Period: ' . $periodLabel);
     $sheet->setCellValue('A4', 'Generated: ' . date('Y-m-d H:i:s'));
@@ -93,13 +94,13 @@ if ($format === 'xlsx') {
     $rowIndex = $headerRow + 1;
     foreach ($rows as $row) {
         $sheet->setCellValue('A' . $rowIndex, (string) $row['transaction_date']);
-        $sheet->setCellValue('B' . $rowIndex, (string) $row['account_name']);
-        $sheet->setCellValue('C' . $rowIndex, (string) $row['transaction_type']);
-        $sheet->setCellValue('D' . $rowIndex, (string) $row['category']);
+        $sheet->setCellValueExplicit('B' . $rowIndex, (string) $row['account_name'], DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('C' . $rowIndex, (string) $row['transaction_type'], DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('D' . $rowIndex, (string) $row['category'], DataType::TYPE_STRING);
         $sheet->setCellValue('E' . $rowIndex, (float) $row['amount']);
-        $sheet->setCellValue('F' . $rowIndex, (string) $row['status']);
+        $sheet->setCellValueExplicit('F' . $rowIndex, (string) $row['status'], DataType::TYPE_STRING);
         $sheet->setCellValue('G' . $rowIndex, (float) $row['running_balance']);
-        $sheet->setCellValue('H' . $rowIndex, (string) ($row['description'] ?? ''));
+        $sheet->setCellValueExplicit('H' . $rowIndex, (string) ($row['description'] ?? ''), DataType::TYPE_STRING);
         $rowIndex++;
     }
 
@@ -125,7 +126,7 @@ if ($format === 'pdf') {
     $pdf = new TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
     $pdf->SetCreator(APP_NAME);
     $pdf->SetAuthor(APP_NAME);
-    $pdf->SetTitle('ATM Audit Report');
+    $pdf->SetTitle('VaultLedger ATM Audit Report');
     $pdf->setPrintHeader(false);
     $pdf->setPrintFooter(false);
     $pdf->SetMargins(10, 10, 10);
@@ -133,7 +134,7 @@ if ($format === 'pdf') {
     $pdf->SetFont('helvetica', '', 9);
     $pdf->AddPage();
 
-    $html = '<h2 style="margin:0 0 6px 0;">ATM Audit and Liquidation Report</h2>';
+    $html = '<h2 style="margin:0 0 6px 0;">VaultLedger — ATM Audit &amp; Liquidation Report</h2>';
     $html .= '<div style="margin-bottom:8px;"><strong>Scope:</strong> ' . htmlspecialchars($scopeLabel, ENT_QUOTES, 'UTF-8') . '<br><strong>Period:</strong> ' . htmlspecialchars($periodLabel, ENT_QUOTES, 'UTF-8') . '<br><strong>Generated:</strong> ' . date('Y-m-d H:i:s') . '</div>';
     $html .= '<table border="1" cellpadding="4" cellspacing="0" width="100%">';
     $html .= '<thead><tr style="font-weight:bold;background-color:#f3f4f6;"><th width="10%">Date</th><th width="15%">Account</th><th width="12%">Type</th><th width="12%">Category</th><th width="9%">Amount</th><th width="12%">Status</th><th width="10%">Running Bal.</th><th width="20%">Description</th></tr></thead><tbody>';
@@ -168,13 +169,19 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filenameBase . '.csv"');
 
 $out = fopen('php://output', 'w');
-fputcsv($out, ['ATM Audit and Liquidation Report']);
+fputcsv($out, ['VaultLedger - ATM Audit and Liquidation Report']);
 fputcsv($out, ['Scope', $scopeLabel]);
 fputcsv($out, ['Period', $periodLabel]);
 fputcsv($out, ['Generated', date('Y-m-d H:i:s')]);
 fputcsv($out, []);
 fputcsv($out, ['Date', 'Account', 'Type', 'Category', 'Amount', 'Status', 'Running Balance', 'Description']);
 foreach ($rows as $row) {
+    foreach (['account_name', 'transaction_type', 'category', 'status', 'description'] as $textColumn) {
+        $cell = (string) ($row[$textColumn] ?? '');
+        if (preg_match('/^[\x00-\x20]*[=+\-@]/u', $cell) === 1) {
+            $row[$textColumn] = "'" . $cell;
+        }
+    }
     fputcsv($out, $row);
 }
 fclose($out);

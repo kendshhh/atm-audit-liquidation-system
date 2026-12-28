@@ -142,7 +142,13 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    flash('error', 'Unable to save deposit: ' . $e->getMessage());
+    error_log('Deposit creation failed: ' . $e->getMessage());
+    $message = $e->getMessage();
+    $safeMessages = [
+        'For Partially Paid, amount paid must be greater than 0 and less than the allocated amount.',
+        'Enter the actual amount paid for this status.',
+    ];
+    flash('error', in_array($message, $safeMessages, true) ? $message : 'Unable to save deposit. Review the entries and try again.');
 }
 
 redirect(pageUrl('dashboard.php'));

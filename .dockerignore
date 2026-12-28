@@ -1,7 +1,10 @@
 .git
-.gitignore
+.runtime
+.env
+.env.*
+database.sql
+seed.sql
 exports
 uploads
 *.log
-.env
 node_modules

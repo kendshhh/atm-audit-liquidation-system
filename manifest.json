@@ -1,13 +1,13 @@
 {
-  "name": "ATM Audit and Liquidation Management System",
-  "short_name": "ATM Audit",
+  "name": "VaultLedger — ATM Audit & Liquidation",
+  "short_name": "VaultLedger",
   "start_url": "/atm-audit-liquidation-system/dashboard.php",
   "scope": "/atm-audit-liquidation-system/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f8faff",
   "theme_color": "#7b8cff",
-  "description": "Simple and readable ATM audit tracking for daily liquidation review.",
+  "description": "Track ATM balances, payables, and liquidation reports with VaultLedger.",
   "icons": [
     {
       "src": "assets/app-icon.svg",

@@ -1,16 +1,47 @@
 <?php
 declare(strict_types=1);
 
-ini_set('session.use_strict_mode', '1');
-ini_set('session.cookie_httponly', '1');
-ini_set('session.cookie_samesite', 'Strict');
-ini_set('session.gc_maxlifetime', '7200');
-
 function appEnv(string $key, string $default = ''): string
 {
     $value = getenv($key);
-    return ($value === false || $value === '') ? $default : (string) $value;
+    if ($value !== false && $value !== '') {
+        return (string) $value;
+    }
+
+    static $localEnvironment = null;
+    if ($localEnvironment === null) {
+        $localEnvironment = [];
+        $envFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env';
+        if (is_file($envFile) && is_readable($envFile)) {
+            $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            if (is_array($lines)) {
+                foreach ($lines as $line) {
+                    if (preg_match('/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/', $line, $matches) !== 1) {
+                        continue;
+                    }
+                    $localEnvironment[$matches[1]] = trim($matches[2], "\"'");
+                }
+            }
+        }
+    }
+
+    return isset($localEnvironment[$key]) && $localEnvironment[$key] !== ''
+        ? (string) $localEnvironment[$key]
+        : $default;
 }
+
+$defaultEnvironment = 'production';
+define('APP_ENV', strtolower(trim(appEnv('APP_ENV', $defaultEnvironment))));
+if (!in_array(APP_ENV, ['development', 'production'], true)) {
+    error_log('APP_ENV must be either development or production.');
+    http_response_code(503);
+    exit('Application configuration error. Contact the administrator.');
+}
+
+define('APP_SECURITY_KEY', appEnv(
+    'APP_SECURITY_KEY',
+    APP_ENV === 'development' ? 'local-development-key-change-before-deploying' : ''
+));
 
 function resolveBaseUrl(): string
 {
@@ -34,13 +65,80 @@ function resolveBaseUrl(): string
     return $dir;
 }
 
-define('APP_NAME', 'ATM Audit and Liquidation Management System');
+define('APP_NAME', 'VaultLedger — ATM Audit & Liquidation');
 define('BASE_URL', resolveBaseUrl());
 define('DB_HOST', appEnv('DB_HOST', '127.0.0.1'));
 define('DB_NAME', appEnv('DB_NAME', 'atm_audit_liquidation'));
 define('DB_USER', appEnv('DB_USER', 'root'));
 define('DB_PASS', appEnv('DB_PASS', ''));
 define('DB_PORT', appEnv('DB_PORT', '3306'));
+
+function validateProductionConfig(): void
+{
+    if (APP_ENV !== 'production') {
+        return;
+    }
+
+    $missing = [];
+    foreach (['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'] as $key) {
+        if (appEnv($key) === '') {
+            $missing[] = $key;
+        }
+    }
+
+    if (strtolower(DB_USER) === 'root') {
+        $missing[] = 'a non-root DB_USER';
+    }
+    if (strlen(APP_SECURITY_KEY) < 64) {
+        $missing[] = 'APP_SECURITY_KEY (at least 64 characters)';
+    }
+
+    if ($missing !== []) {
+        error_log('Production configuration is missing or unsafe: ' . implode(', ', $missing));
+        http_response_code(503);
+        exit('Application configuration error. Contact the administrator.');
+    }
+}
+
+validateProductionConfig();
+
+ini_set('display_errors', APP_ENV === 'production' ? '0' : '1');
+ini_set('log_errors', '1');
+
+define('CSP_NONCE', base64_encode(random_bytes(18)));
+
+function sendSecurityHeaders(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('Cache-Control: no-store, private');
+
+    $policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; "
+        . "script-src 'self' https://cdn.jsdelivr.net 'nonce-" . CSP_NONCE . "'; script-src-attr 'none'; "
+        . "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+        . "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'";
+    if (APP_ENV === 'production') {
+        $policy .= '; upgrade-insecure-requests';
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+    header('Content-Security-Policy: ' . $policy);
+}
+
+sendSecurityHeaders();
+
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+ini_set('session.use_trans_sid', '0');
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Strict');
+ini_set('session.cookie_secure', APP_ENV === 'production' ? '1' : '0');
+ini_set('session.gc_maxlifetime', '7200');
 
 const STATUS_OPTIONS = [
     'Paid',
@@ -108,6 +206,7 @@ function ensureAppTables(PDO $pdo): void
             password VARCHAR(255) NOT NULL,
             role ENUM('Admin', 'User') NOT NULL DEFAULT 'User',
             account_id INT NULL,
+            must_change_password TINYINT(1) NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             deleted_at DATETIME NULL,
             INDEX idx_users_account (account_id)
@@ -216,6 +315,24 @@ function ensureAppTables(PDO $pdo): void
             expires_at DATETIME NOT NULL,
             INDEX idx_php_sessions_expires (expires_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+
+        "CREATE TABLE IF NOT EXISTS login_attempts (
+            username_hash CHAR(64) NOT NULL,
+            ip_hash CHAR(64) NOT NULL,
+            failed_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            window_started_at DATETIME NOT NULL,
+            blocked_until DATETIME NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (username_hash, ip_hash),
+            INDEX idx_login_attempts_blocked_until (blocked_until)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+
+        "CREATE TABLE IF NOT EXISTS ai_usage_limits (
+            user_id INT NOT NULL PRIMARY KEY,
+            request_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            window_started_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     ];
 
     foreach ($statements as $sql) {
@@ -225,6 +342,31 @@ function ensureAppTables(PDO $pdo): void
 
 function ensureSchemaCompatibility(PDO $pdo): void
 {
+    if (!tableColumnExists($pdo, 'users', 'must_change_password')) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0');
+    }
+
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS login_attempts (
+            username_hash CHAR(64) NOT NULL,
+            ip_hash CHAR(64) NOT NULL,
+            failed_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            window_started_at DATETIME NOT NULL,
+            blocked_until DATETIME NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (username_hash, ip_hash),
+            INDEX idx_login_attempts_blocked_until (blocked_until)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS ai_usage_limits (
+            user_id INT NOT NULL PRIMARY KEY,
+            request_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            window_started_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
     // Keep old backups compatible with current code without dropping user data.
     try {
         if (!tableColumnExists($pdo, 'allocations', 'related_transfer_id')) {
@@ -232,6 +374,16 @@ function ensureSchemaCompatibility(PDO $pdo): void
         }
     } catch (Throwable $e) {
         error_log('Schema compatibility migration failed: ' . $e->getMessage());
+    }
+
+    if (APP_ENV === 'production') {
+        foreach (DEFAULT_SEED_USERS as [, $username, $passwordHash]) {
+            $stmt = $pdo->prepare(
+                'UPDATE users SET must_change_password = 1
+                 WHERE LOWER(username) = LOWER(:username) AND password = :password'
+            );
+            $stmt->execute(['username' => $username, 'password' => $passwordHash]);
+        }
     }
 }
 
@@ -333,29 +485,52 @@ if ($useDbSessions && DB_HOST !== '127.0.0.1' && DB_HOST !== 'localhost') {
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    $secureCookie = APP_ENV === 'production';
+    session_name($secureCookie ? '__Host-atm_session' : 'atm_session');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $secureCookie,
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
     session_start();
 }
 
 function ensureDefaultSeedData(PDO $pdo): void
 {
     try {
-        $pdo->exec(
-            'CREATE TABLE IF NOT EXISTS php_sessions (
-                id VARCHAR(128) NOT NULL PRIMARY KEY,
-                session_data MEDIUMTEXT NOT NULL,
-                expires_at DATETIME NOT NULL,
-                INDEX idx_expires_at (expires_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
-        );
+        if (APP_ENV !== 'development') {
+            $initialAdminPassword = appEnv('ADMIN_INITIAL_PASSWORD');
+            if (strlen($initialAdminPassword) < 16) {
+                return;
+            }
 
-        $pdo->beginTransaction();
+            $adminCheck = $pdo->prepare(
+                'SELECT id FROM users
+                 WHERE LOWER(username) = LOWER(:username) OR (role = \'Admin\' AND deleted_at IS NULL)
+                 LIMIT 1'
+            );
+            $adminCheck->execute(['username' => 'ADMIN']);
+            if ($adminCheck->fetch()) {
+                return;
+            }
+
+            $insertAdmin = $pdo->prepare(
+                'INSERT INTO users (full_name, username, password, role, account_id, must_change_password, deleted_at)
+                 VALUES (:full_name, :username, :password, \'Admin\', NULL, 1, NULL)'
+            );
+            $insertAdmin->execute([
+                'full_name' => 'System Administrator',
+                'username' => 'ADMIN',
+                'password' => password_hash($initialAdminPassword, PASSWORD_DEFAULT),
+            ]);
+            return;
+        }
 
         $accountStmt = $pdo->prepare(
-            'INSERT INTO accounts (id, account_name, current_balance, deleted_at)
-             VALUES (:id, :account_name, :current_balance, NULL)
-             ON DUPLICATE KEY UPDATE
-                 account_name = VALUES(account_name),
-                 deleted_at = NULL'
+            'INSERT IGNORE INTO accounts (id, account_name, current_balance, deleted_at)
+             VALUES (:id, :account_name, :current_balance, NULL)'
         );
         foreach (DEFAULT_SEED_ACCOUNTS as [$id, $accountName, $balance]) {
             $accountStmt->execute([
@@ -365,54 +540,27 @@ function ensureDefaultSeedData(PDO $pdo): void
             ]);
         }
 
-        $findDefaultUserStmt = $pdo->prepare(
+        $findUser = $pdo->prepare(
             'SELECT id FROM users WHERE LOWER(username) = LOWER(:username) LIMIT 1'
         );
-        $updateDefaultUserStmt = $pdo->prepare(
-            'UPDATE users
-             SET full_name = :full_name,
-                 password = :password,
-                 role = :role,
-                 account_id = :account_id,
-                 deleted_at = NULL
-             WHERE id = :id'
-        );
-        $insertDefaultUserStmt = $pdo->prepare(
-            'INSERT INTO users (full_name, username, password, role, account_id, deleted_at)
-             VALUES (:full_name, :username, :password, :role, :account_id, NULL)'
+        $insertUser = $pdo->prepare(
+            'INSERT INTO users (full_name, username, password, role, account_id, must_change_password, deleted_at)
+             VALUES (:full_name, :username, :password, :role, :account_id, 0, NULL)'
         );
 
         foreach (DEFAULT_SEED_USERS as [$fullName, $username, $password, $role, $accountId]) {
-            $params = [
-                'full_name' => $fullName,
-                'username' => $username,
-                'password' => $password,
-                'role' => $role,
-                'account_id' => $accountId,
-            ];
-
-            $findDefaultUserStmt->execute(['username' => $username]);
-            $existingId = (int) ($findDefaultUserStmt->fetch()['id'] ?? 0);
-            if ($existingId > 0) {
-                $updateDefaultUserStmt->execute([
+            $findUser->execute(['username' => $username]);
+            if (!$findUser->fetch()) {
+                $insertUser->execute([
                     'full_name' => $fullName,
+                    'username' => $username,
                     'password' => $password,
                     'role' => $role,
                     'account_id' => $accountId,
-                    'id' => $existingId,
                 ]);
-            } else {
-                $insertDefaultUserStmt->execute($params);
             }
         }
-
-        if ($pdo->inTransaction()) {
-            $pdo->commit();
-        }
     } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
         error_log($e->getMessage());
     }
 }
@@ -471,15 +619,126 @@ function getFlash(string $type): ?string
     return $message;
 }
 
+function loginAttemptHashes(string $username): array
+{
+    $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    if (filter_var($remoteAddress, FILTER_VALIDATE_IP) === false) {
+        $remoteAddress = 'unknown';
+    }
+
+    return [
+        hash_hmac('sha256', 'username:' . strtolower(trim($username)), APP_SECURITY_KEY),
+        hash_hmac('sha256', 'ip:' . $remoteAddress, APP_SECURITY_KEY),
+    ];
+}
+
+function isLoginThrottled(string $username): bool
+{
+    [$usernameHash, $ipHash] = loginAttemptHashes($username);
+    $stmt = db()->prepare(
+        'SELECT 1 FROM login_attempts
+         WHERE username_hash = :username_hash AND ip_hash = :ip_hash AND blocked_until > NOW()
+         LIMIT 1'
+    );
+    $stmt->execute(['username_hash' => $usernameHash, 'ip_hash' => $ipHash]);
+    return (bool) $stmt->fetchColumn();
+}
+
+function recordFailedLogin(string $username): void
+{
+    [$usernameHash, $ipHash] = loginAttemptHashes($username);
+    db()->prepare(
+        'INSERT INTO login_attempts (username_hash, ip_hash, failed_count, window_started_at, blocked_until)
+         VALUES (:username_hash, :ip_hash, 1, NOW(), NULL)
+         ON DUPLICATE KEY UPDATE
+             blocked_until = CASE
+                 WHEN window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE) THEN NULL
+                 WHEN failed_count >= 4 THEN DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                 ELSE blocked_until
+             END,
+             failed_count = CASE
+                 WHEN window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE) THEN 1
+                 ELSE LEAST(failed_count + 1, 5)
+             END,
+             window_started_at = CASE
+                 WHEN window_started_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE) THEN NOW()
+                 ELSE window_started_at
+             END,
+             updated_at = NOW()'
+    )->execute(['username_hash' => $usernameHash, 'ip_hash' => $ipHash]);
+}
+
+function clearFailedLogins(string $username): void
+{
+    [$usernameHash, $ipHash] = loginAttemptHashes($username);
+    db()->prepare(
+        'DELETE FROM login_attempts WHERE username_hash = :username_hash AND ip_hash = :ip_hash'
+    )->execute(['username_hash' => $usernameHash, 'ip_hash' => $ipHash]);
+}
+
+function isKnownDemoCredential(string $username, string $password): bool
+{
+    if (APP_ENV !== 'production') {
+        return false;
+    }
+    foreach (DEFAULT_SEED_USERS as [, $demoUsername, $passwordHash]) {
+        if (strtolower(trim($username)) === strtolower($demoUsername)
+            && password_verify($password, $passwordHash)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function currentUser(): ?array
 {
     return $_SESSION['user'] ?? null;
 }
 
-function requireLogin(): void
+function requireLogin(bool $allowPasswordChange = false): void
 {
-    if (!currentUser()) {
+    $sessionUser = currentUser();
+    if (!$sessionUser || (int) ($sessionUser['id'] ?? 0) < 1) {
         redirect(BASE_URL . '/auth/login.php');
+    }
+
+    $now = time();
+    $authenticatedAt = (int) ($_SESSION['authenticated_at'] ?? 0);
+    $lastActivityAt = (int) ($_SESSION['last_activity_at'] ?? 0);
+    if ($authenticatedAt < 1 || $lastActivityAt < 1
+        || $now - $lastActivityAt > 1800
+        || $now - $authenticatedAt > 43200) {
+        logoutUser();
+        session_start();
+        flash('warning', 'Your session expired. Please sign in again.');
+        redirect(BASE_URL . '/auth/login.php');
+    }
+
+    $stmt = db()->prepare(
+        'SELECT id, full_name, username, role, account_id, must_change_password
+         FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1'
+    );
+    $stmt->execute(['id' => (int) $sessionUser['id']]);
+    $freshUser = $stmt->fetch();
+    if (!$freshUser) {
+        logoutUser();
+        session_start();
+        flash('error', 'Your account is no longer active.');
+        redirect(BASE_URL . '/auth/login.php');
+    }
+
+    $_SESSION['user'] = [
+        'id' => (int) $freshUser['id'],
+        'full_name' => (string) $freshUser['full_name'],
+        'username' => (string) $freshUser['username'],
+        'role' => (string) $freshUser['role'],
+        'account_id' => isset($freshUser['account_id']) ? (int) $freshUser['account_id'] : null,
+        'must_change_password' => !empty($freshUser['must_change_password']),
+    ];
+    $_SESSION['last_activity_at'] = $now;
+
+    if (!$allowPasswordChange && !empty(currentUser()['must_change_password'])) {
+        redirect(BASE_URL . '/auth/change_password.php');
     }
 }
 
@@ -488,21 +747,60 @@ function isAdmin(): bool
     return (currentUser()['role'] ?? '') === 'Admin';
 }
 
-function loginUser(array $user): void
+function loginUser(array $user, bool $mustChangePassword = false): void
 {
+    session_regenerate_id(true);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $_SESSION['authenticated_at'] = time();
+    $_SESSION['last_activity_at'] = time();
     $_SESSION['user'] = [
         'id' => (int) $user['id'],
         'full_name' => $user['full_name'],
         'username' => $user['username'],
         'role' => $user['role'],
         'account_id' => isset($user['account_id']) ? (int) $user['account_id'] : null,
+        'must_change_password' => $mustChangePassword || !empty($user['must_change_password']),
     ];
 }
 
 function logoutUser(): void
 {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return;
+    }
+
     $_SESSION = [];
+    setcookie(session_name(), '', [
+        'expires' => time() - 42000,
+        'path' => '/',
+        'secure' => APP_ENV === 'production',
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
     session_destroy();
+}
+
+function safeInternalPath(string $candidate, string $fallback): string
+{
+    $candidate = trim($candidate);
+    $parts = parse_url($candidate);
+    if ($parts === false
+        || !str_starts_with($candidate, '/')
+        || str_starts_with($candidate, '//')
+        || str_contains($candidate, '\\')
+        || isset($parts['scheme'])
+        || isset($parts['host'])
+        || isset($parts['user'])
+        || isset($parts['pass'])) {
+        return $fallback;
+    }
+
+    $basePath = rtrim(BASE_URL, '/');
+    if ($basePath !== '' && !str_starts_with($candidate, $basePath . '/')) {
+        return $fallback;
+    }
+
+    return $candidate;
 }
 
 function today(): string

@@ -116,7 +116,14 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    flash('error', 'Unable to add payable: ' . $e->getMessage());
+    error_log('Payable creation failed: ' . $e->getMessage());
+    $message = $e->getMessage();
+    $safeMessages = [
+        'For Partially Paid, amount paid must be greater than 0 and less than the allocated amount.',
+        'Enter the actual amount paid for this status.',
+        'Insufficient account balance for this payable.',
+    ];
+    flash('error', in_array($message, $safeMessages, true) ? $message : 'Unable to add the payable. Review the entries and try again.');
 }
 
 redirect(pageUrl('allocations.php'));

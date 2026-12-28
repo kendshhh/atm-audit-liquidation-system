@@ -169,6 +169,44 @@ document.querySelectorAll('#printPageButton, .print-page-button, [data-print-pag
     button.addEventListener('click', triggerPrint);
 });
 
+var aiAssistantForm = document.getElementById('aiAssistantForm');
+if (aiAssistantForm) {
+    var aiAskButton = document.getElementById('aiAskButton');
+    var aiAnswerWrap = document.getElementById('aiAnswerWrap');
+    var aiAnswer = document.getElementById('aiAnswer');
+    var aiAssistantStatus = document.getElementById('aiAssistantStatus');
+
+    aiAssistantForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        aiAskButton.disabled = true;
+        aiAssistantStatus.textContent = 'Preparing a summary…';
+        aiAnswerWrap.classList.add('d-none');
+        aiAnswer.textContent = '';
+
+        fetch(aiAssistantForm.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' },
+            body: new FormData(aiAssistantForm)
+        }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+                if (!response.ok) {
+                    throw new Error(data.error || 'The assistant could not complete this request.');
+                }
+                return data;
+            });
+        }).then(function (data) {
+            aiAnswer.textContent = String(data.answer || 'The assistant did not return an answer.');
+            aiAnswerWrap.classList.remove('d-none');
+            aiAssistantStatus.textContent = '';
+        }).catch(function (error) {
+            aiAssistantStatus.textContent = error.message || 'The assistant is unavailable right now.';
+        }).finally(function () {
+            aiAskButton.disabled = false;
+        });
+    });
+}
+
 var depositForm = document.getElementById('depositForm');
 var depositTotal = document.getElementById('depositTotal');
 var allocationRows = document.getElementById('allocationRows');

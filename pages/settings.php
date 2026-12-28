@@ -29,7 +29,7 @@ renderHeader('Settings');
     </div>
     <div class="col-12 col-lg-6">
         <div class="glass-card">
-            <h3>Default Accounts</h3>
+            <h3>Accessible ATM Accounts</h3>
             <ul class="clean-list">
                 <?php foreach (fetchAccounts() as $account): ?><li><?= e($account['account_name']) ?> - <?= money($account['current_balance']) ?></li><?php endforeach; ?>
             </ul>
@@ -40,6 +40,33 @@ renderHeader('Settings');
     <div class="glass-card mt-4">
         <h3>User Account Visibility</h3>
         <p class="text-muted">Admins can view all ATM accounts. Regular users can only view their assigned ATM account.</p>
+        <form method="post" action="<?= e(actionUrl('create_user.php')) ?>" class="row g-3 mb-4">
+            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="newUserFullName">Full name</label>
+                <input class="form-control" id="newUserFullName" name="full_name" maxlength="120" required>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="newUserUsername">Username</label>
+                <input class="form-control" id="newUserUsername" name="username" minlength="3" maxlength="60" pattern="[A-Za-z0-9._-]+" autocomplete="off" required>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="newUserPassword">Temporary password</label>
+                <input class="form-control" id="newUserPassword" name="initial_password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+                <div class="form-text">The user must replace it at first sign-in.</div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="newUserAccount">ATM account</label>
+                <select class="form-select" id="newUserAccount" name="account_id" required>
+                    <?php foreach ($allAccounts as $account): ?>
+                        <option value="<?= (int) $account['id'] ?>"><?= e($account['account_name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary-soft" type="submit" <?= $allAccounts === [] ? 'disabled' : '' ?>>Create User</button>
+            </div>
+        </form>
         <div class="table-responsive">
             <table class="table soft-table">
                 <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Visible ATM Account</th><th>Action</th></tr></thead>

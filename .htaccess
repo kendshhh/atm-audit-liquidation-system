@@ -1,0 +1,12 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:\.git|\.runtime|vendor)(?:/|$) - [F,NC,L]
+    RewriteRule ^(?:database|seed)\.sql$ - [F,NC,L]
+    RewriteRule ^(?:composer\.(?:json|lock)|Dockerfile|README\.md|DEPLOYMENT\.md|railway\.toml|cloudflared-quick\.yml)$ - [F,NC,L]
+</IfModule>
+
+<FilesMatch "(?i)^(?:\.env(?:\..*)?|\.gitignore|\.dockerignore|\.htaccess|database\.sql|seed\.sql|composer\.(?:json|lock)|Dockerfile|README\.md|DEPLOYMENT\.md|railway\.toml|cloudflared-quick\.yml)$">
+    Require all denied
+</FilesMatch>
