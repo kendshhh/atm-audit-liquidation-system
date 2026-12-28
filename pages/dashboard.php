@@ -71,7 +71,7 @@ renderHeader('Dashboard');
     </div>
     <div class="table-responsive">
         <table class="table soft-table account-compare-table">
-            <thead><tr><th>ATM account</th><th>Current balance</th><th>Deposits</th><th>Payments</th><th>Transferred</th><th>Remaining due</th><th>Reconciliation</th><th>Review</th></tr></thead>
+            <thead><tr><th>ATM account</th><th>Current balance</th><th>Deposits</th><th>Payments</th><th>Transferred</th><th>Remaining due</th><th>Reconciliation</th><th>Account records</th></tr></thead>
             <tbody>
             <?php foreach ($accounts as $account): $s = accountStats((int) $account['id']); $recon = reconciliationSummary((int) $account['id']); ?>
                 <tr>
@@ -93,7 +93,13 @@ renderHeader('Dashboard');
                             <span class="text-muted">No record</span>
                         <?php endif; ?>
                     </td>
-                    <td><div class="account-actions"><a class="btn btn-soft" href="<?= pageUrl('accounts.php') ?>">Open</a></div></td>
+                    <td>
+                        <div class="account-actions">
+                            <a class="btn btn-soft" href="<?= pageUrl('deposits.php?account_id=' . (int) $account['id']) ?>">Deposits</a>
+                            <a class="btn btn-soft" href="<?= pageUrl('allocations.php?account_id=' . (int) $account['id']) ?>">Payables</a>
+                            <a class="btn btn-soft" href="<?= pageUrl('reconciliation.php?account_id=' . (int) $account['id']) ?>">Reconcile</a>
+                        </div>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             <?php if (!$accounts): ?><tr><td colspan="8"><div class="empty-state">No ATM accounts are available in your scope.</div></td></tr><?php endif; ?>
