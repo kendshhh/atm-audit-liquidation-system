@@ -22,6 +22,8 @@ DB_PORT=3306
 DB_NAME=<database name>
 DB_USER=<dedicated database user>
 DB_PASS=<database password>
+DB_SSL_CA=<database CA certificate in PEM format>
+DB_SSL_VERIFY_SERVER_CERT=0
 ADMIN_INITIAL_PASSWORD=<unique temporary password, at least 16 characters>
 OPENAI_MODEL=gpt-6.3-astra
 OPENAI_API_KEY=<server-side OpenAI API key, optional>
@@ -30,6 +32,8 @@ OPENAI_API_KEY=<server-side OpenAI API key, optional>
 Use an empty `APP_BASE_URL` at the domain root. For a subfolder deployment, use the subfolder path such as `/atm-audit-liquidation-system`.
 
 `APP_SECURITY_KEY` should be generated with a password manager or a cryptographically secure random generator. Store it as a secret. On the first database connection, the app creates the `ADMIN` user from `ADMIN_INITIAL_PASSWORD` and requires a password change at first login. Delete `ADMIN_INITIAL_PASSWORD` from the hosting environment after that account exists. Do not use the local demo accounts in production.
+
+Remote production MySQL connections require a TLS CA certificate in `DB_SSL_CA`. Grant the application user `REQUIRE SSL` as well. Set `DB_SSL_VERIFY_SERVER_CERT=1` only when the server certificate names the host in `DB_HOST`; Railway's stock MySQL certificate uses a generic name, so its TCP proxy requires this value to remain `0` unless you install a proxy-matching certificate.
 
 If `OPENAI_API_KEY` is not set, the assistant remains unavailable. When enabled, a signed-in user can send a question and aggregate account balances and ledger totals for their access scope. Account names, notes, and individual entries are not sent. Use a key with an appropriate spending limit in the OpenAI project.
 

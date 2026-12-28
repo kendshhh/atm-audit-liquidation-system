@@ -73,6 +73,11 @@ define('DB_USER', appEnv('DB_USER', 'root'));
 define('DB_PASS', appEnv('DB_PASS', ''));
 define('DB_PORT', appEnv('DB_PORT', '3306'));
 
+function databaseUsesLocalHost(): bool
+{
+    return in_array(strtolower(trim(DB_HOST)), ['localhost', '127.0.0.1', '::1'], true);
+}
+
 function validateProductionConfig(): void
 {
     if (APP_ENV !== 'production') {
@@ -91,6 +96,9 @@ function validateProductionConfig(): void
     }
     if (strlen(APP_SECURITY_KEY) < 64) {
         $missing[] = 'APP_SECURITY_KEY (at least 64 characters)';
+    }
+    if (!databaseUsesLocalHost() && appEnv('DB_SSL_CA') === '') {
+        $missing[] = 'DB_SSL_CA (PEM certificate for the remote MySQL server)';
     }
 
     if ($missing !== []) {
@@ -184,11 +192,36 @@ function db(): PDO
     }
 
     $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', DB_HOST, DB_PORT, DB_NAME);
-    $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+    $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    ];
+
+    if (APP_ENV === 'production' && !databaseUsesLocalHost()) {
+        $caCertificate = appEnv('DB_SSL_CA');
+        if (!defined('PDO::MYSQL_ATTR_SSL_CA') || !defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            throw new RuntimeException('The PHP MySQL driver does not support the configured TLS options.');
+        }
+
+        $caFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR
+            . 'vaultledger-mysql-ca-' . hash('sha256', $caCertificate) . '.pem';
+        $currentCa = is_file($caFile) ? @file_get_contents($caFile) : false;
+        if ($currentCa !== $caCertificate) {
+            $written = @file_put_contents($caFile, $caCertificate, LOCK_EX);
+            if ($written !== strlen($caCertificate)) {
+                throw new RuntimeException('The MySQL TLS certificate could not be prepared.');
+            }
+            @chmod($caFile, 0600);
+        }
+
+        $options[constant('PDO::MYSQL_ATTR_SSL_CA')] = $caFile;
+        // Railway's stock MySQL certificate uses a generic CN, not its TCP proxy host.
+        // Keep TLS enabled; enable identity checks after deploying a proxy-matching certificate.
+        $options[constant('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')] = appEnv('DB_SSL_VERIFY_SERVER_CERT', '0') === '1';
+    }
+
+    $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
     ensureAppTables($pdo);
     ensureSchemaCompatibility($pdo);
     ensureDefaultSeedData($pdo);
