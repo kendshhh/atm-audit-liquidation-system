@@ -1,36 +1,40 @@
 ---
 name: VaultLedger
-description: Scoped ATM account audit and liquidation workspace.
+description: A scoped ATM account comparison and ledger workspace.
 colors:
-  ink: "#1A2722"
-  muted: "#5F6D67"
-  paper: "#F3F6F4"
-  ledger-white: "#FFFFFF"
-  surface-soft: "#EDF3F0"
-  forest-deep: "#10362D"
-  forest: "#164A3C"
-  emerald: "#167657"
-  emerald-soft: "#E0F1E9"
-  copper: "#B66B32"
-  line: "#D8E1DC"
-  line-strong: "#B9C8C0"
-  warning: "#84520B"
-  danger: "#A33232"
-  success: "#1F6A49"
-  neutral: "#E7ECE9"
+  ink: "#17243B"
+  muted: "#526078"
+  paper: "#EBE8DF"
+  chalk: "#FBFAF6"
+  surface-raised: "#FFFFFF"
+  surface-soft: "#F0EEE7"
+  navy: "#10213E"
+  navy-mid: "#244875"
+  turquoise: "#087F83"
+  turquoise-soft: "#D8ECE8"
+  coral: "#C75642"
+  coral-soft: "#F3DED7"
+  saffron: "#E2AD37"
+  saffron-soft: "#F6EBC9"
+  line: "#D5D2C8"
+  line-strong: "#AAB1B8"
+  warning: "#70500D"
+  danger: "#A23E3B"
+  success: "#126D67"
 typography:
   display:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
-    fontSize: "43px"
+    fontSize: "50px"
     fontWeight: 760
-    lineHeight: 1.1
-    letterSpacing: "-0.05em"
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+    fontFeature: "tnum"
   headline:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "25px"
     fontWeight: 740
     lineHeight: 1.2
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.025em"
   title:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
     fontSize: "18px"
@@ -43,13 +47,14 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
-    fontSize: "10px"
-    fontWeight: 750
+    fontSize: "11px"
+    fontWeight: 700
     lineHeight: 1.4
-    letterSpacing: "0.12em"
+    letterSpacing: "0.08em"
 rounded:
-  sm: "6px"
-  md: "10px"
+  sm: "8px"
+  md: "14px"
+  lg: "16px"
 spacing:
   xs: "8px"
   sm: "12px"
@@ -58,144 +63,145 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.emerald}"
-    textColor: "{colors.ledger-white}"
+    backgroundColor: "{colors.turquoise}"
+    textColor: "#FFFFFF"
     rounded: "{rounded.sm}"
     padding: "8px 13px"
     size: "13px"
     height: "40px"
   button-secondary:
-    backgroundColor: "{colors.ledger-white}"
+    backgroundColor: "{colors.chalk}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "8px 13px"
     size: "13px"
     height: "40px"
+  scope-chip:
+    backgroundColor: "{colors.turquoise-soft}"
+    textColor: "#075F64"
+    rounded: "999px"
+    padding: "9px 12px"
+    size: "12px"
+    height: "40px"
   card:
-    backgroundColor: "{colors.ledger-white}"
+    backgroundColor: "{colors.chalk}"
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    padding: "22px"
+    padding: "24px"
   form-control:
-    backgroundColor: "{colors.ledger-white}"
+    backgroundColor: "#FFFFFF"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "9px 12px"
     size: "14px"
     height: "42px"
-  scope-chip:
-    backgroundColor: "{colors.emerald-soft}"
-    textColor: "{colors.emerald}"
-    rounded: "{rounded.sm}"
-    padding: "6px 11px"
-    size: "12px"
-    height: "40px"
   navigation-active:
-    backgroundColor: "{colors.forest}"
-    textColor: "{colors.ledger-white}"
+    backgroundColor: "#244B70"
+    textColor: "#FFFFFF"
     rounded: "{rounded.sm}"
     padding: "9px 11px"
     size: "13px"
     height: "42px"
   account-row:
-    backgroundColor: "{colors.ledger-white}"
+    backgroundColor: "{colors.chalk}"
     textColor: "{colors.ink}"
     padding: "11px 12px"
     size: "12px"
+  summary-plane:
+    backgroundColor: "{colors.turquoise-soft}"
+    textColor: "{colors.ink}"
+    rounded: "10px"
+    padding: "13px 14px"
 ---
 
 # Design System: VaultLedger
 
 ## Overview
 
-**Creative North Star: "The Security Engraving"**
+**Creative North Star: "Relief Atlas"**
 
-VaultLedger treats each balance and movement as a record that can be checked. The interface uses fine engraved rules, aligned figures and deliberate marks to make a comparison feel exact. Linework frames the information and stays out of its way.
-
-Use the same account language throughout the dashboard, ledgers, reports and settings. Admins compare all accounts in their scope; staff work within their assigned account. The central visual signature is a fine-line account mark paired with tabular monetary figures.
+VaultLedger maps money movement across accounts as raised layers. An admin sees the shared balance and the deposits, payments and transfers that shape it, then follows a comparison row into the account record. Staff get the same clear surface inside their assigned scope. The relief treatment marks important totals and category groupings; the ledger itself stays direct and easy to scan.
 
 **Key Characteristics:**
-- Engraved line detail with restrained use around balances and section boundaries
-- Cool ledger white, ink, emerald and copper
-- Flat surfaces, direct labels and aligned amounts
-- Clear all-account scope for admins and assigned-account scope for staff
+- Deep navy navigation beside chalk work surfaces.
+- Turquoise, coral and saffron identify activity, selection and status.
+- Layered contour artwork frames the combined balance without crossing its label or figures.
+- Financial amounts align with tabular numerals; ordinary controls retain familiar behavior.
 
 ## Colors
 
-The palette combines cool ledger surfaces with dark ink and emerald account marks; copper calls attention to exceptions.
+The palette uses a deep navy shell and warm chalk ground, with three saturated fields to separate money movement.
 
 ### Primary
-- **Emerald** (#167657): Primary actions, account marks and balance emphasis.
-- **Deep forest** (#10362D): Navigation and the dashboard overview field.
+- **Navy** (#10213E): Navigation and the combined balance surface.
+- **Turquoise** (#087F83): Primary actions, deposits and completed states.
 
 ### Secondary
-- **Copper** (#B66B32): Exception marks and small accents.
+- **Coral** (#C75642): Payment figures and review exceptions.
+- **Saffron** (#E2AD37): Transfer figures and pending states.
 
 ### Neutral
-- **Ink** (#1A2722): Main text and financial figures.
-- **Ledger white** (#FFFFFF): Cards, forms and table surfaces.
-- **Paper** (#F3F6F4): Page ground.
-- **Soft surface** (#EDF3F0): Quiet metric and selected-row surfaces.
-- **Rule** (#D8E1DC): Borders and ledger dividers.
-- **Strong rule** (#B9C8C0): Input outlines and structural boundaries.
-- **Muted** (#5F6D67): Secondary labels and supporting copy.
-- **Success, warning and danger** (#1F6A49, #84520B and #A33232): Explicit status text and exception marks.
+- **Ink** (#17243B): Main text and financial values.
+- **Chalk** (#FBFAF6): Cards, forms and ledger surfaces.
+- **Paper** (#EBE8DF): Workspace ground.
+- **Muted** (#526078): Secondary labels.
+- **Rule** (#D5D2C8): Ledger boundaries; strong rule (#AAB1B8) for inputs and table framing.
 
-**The Marked Figure Rule.** Tabular figures carry the financial information; a line or status mark adds meaning only when it has a defined role.
+**The Marked Movement Rule.** Color gives deposits, payments and transfers distinct visual lanes; status meaning always includes a readable label.
 
 ## Typography
 
-**Display / Body / Label Fonts:** System UI stack. Amounts use tabular numerals so columns remain easy to compare.
+**Display / Body / Label Fonts:** System UI stack. Amounts use tabular numerals so balance columns remain aligned.
 
 ### Hierarchy
-- **Display** (760, 30–43px, tight tracking): Combined balance and key account totals.
-- **Headline** (740, 20–25px): Page titles and major sections.
-- **Title** (720, 15–18px): Card and account names.
-- **Body** (400–650, 12–16px, 1.5 line height): Instructions, table values and controls.
+- **Display** (760, 34–50px, compact line-height): Combined and account balances.
+- **Headline** (740, 20–25px): Page titles and main sections.
+- **Title** (720, 15–18px): Cards and account names.
+- **Body** (400–650, 12–16px, 1.5 line-height): Ledger content, instructions and controls.
 - **Label** (650–750, 10–12px, tracked): Scope, table heads and compact metadata.
 
 ## Layout
 
-The desktop shell uses a 250px navigation rail and a fluid work area. The rail can collapse to 82px. Main content grows to 1680px and uses 8px-based spacing. Account comparisons stay in a readable ledger table with horizontal overflow on narrow screens. At 991px the navigation becomes a drawer; at 640px cards and actions stack. Reduced width keeps the same order: scope, balance, deposits, payments, transfers, then supporting records.
+A 250px navigation rail sits beside a fluid work area that grows to 1680px. The dashboard gives the combined balance and the three main movement totals the first visual tier, followed by a wide, aligned account comparison table. The AI assistant follows that comparison. Account and staff views share the same structure while server-side scoping determines visible records. At 991px the navigation becomes a drawer; at 640px content and actions stack, and wide ledgers scroll horizontally.
 
 ## Elevation & Depth
 
-Cards use one restrained ambient shadow (0 12px 32px rgba(20, 48, 38, 0.07)) over the paper ground. Tables and forms rely on tonal surfaces and 1px rules. The dashboard overview uses a dark forest field and low-contrast linework to distinguish it from the ledger tables.
+Chalk cards lift from the paper ground with a soft, two-step shadow (`0 18px 38px rgba(19, 36, 61, 0.13), 0 3px 8px rgba(19, 36, 61, 0.07)`). The combined balance panel uses a stronger navy shadow; the three movement planes use smaller shadows to show their different levels. Tables use an outlined frame and tonal row changes without card shadows.
 
 ## Shapes
 
-Cards use a 10px radius; fields and buttons use 6px. Tables use square edges inside a 7px clipped frame. Borders stay thin and structural. Status pills use a small 4px radius so their label reads like a stamped state.
+Cards use a 14px radius; the balance panel uses 16px, and buttons and inputs use 8px. The account scope is a pill. Table corners stay restrained so rows and numeric columns remain the main structure.
 
 ## Components
 
 ### Buttons
-Primary actions use a solid emerald fill with white text; secondary actions use ledger white with a rule border. Hover darkens the primary fill or tints the secondary surface. Focus-visible uses a 3px emerald ring. Disabled controls keep their place and reduce contrast.
+Primary actions use turquoise with white labels and a soft lift. Secondary actions use chalk with an outlined edge. Hover darkens the primary fill; focus-visible keeps a clear 3px ring.
 
 ### Chips
-Scope chips identify the data the current user can see. Status chips use distinct text and a tinted background for balanced, pending, paid, transferred and exception states.
+The scope chip uses a pale turquoise field and explicit account-scope text. Status chips pair a tinted semantic color with a readable state label.
 
 ### Cards
-Cards are flat ledger-white surfaces with a thin rule and 10px radius. The dashboard summary is the one dark forest surface; fine concentric lines sit behind its balance and never cross text.
+Work cards use chalk and an ambient shadow. The balance panel is a deep navy field with separate contour artwork and three tinted movement planes.
 
 ### Inputs
-Inputs use a ledger-white surface, 1px rule and 6px radius. Focus changes the border to emerald and adds a visible ring. Invalid fields use the danger state; disabled fields use the soft surface.
+Inputs use a chalk-white surface and a strong rule. Focus changes the border to turquoise and adds a visible ring; invalid fields use the danger role.
 
 ### Navigation
-The deep forest rail groups routes by overview, money movement and audit. Active routes keep their labels and use a pale left rule. On narrow screens the rail opens as a drawer.
+The navy rail groups routes by overview, money movement and audit. The active item uses a full turquoise-navy surface and a shadow. At narrow widths the rail becomes a drawer.
 
 ### Account comparison
-The account comparison is a compact ledger table: each account occupies one row, money columns use tabular figures and direct links open deposits, payables or reconciliation.
+Each account occupies one row. Balance, deposits, payments, transfers and remaining due stay in separate aligned columns, with a direct link into account records.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use emerald for the primary action and account marks.
-- **Do** align monetary figures with tabular numerals.
+- **Do** use the turquoise, coral and saffron planes for movement categories consistently.
+- **Do** align financial values with tabular numerals.
 - **Do** keep account scope visible in the global header.
-- **Do** use engraved line detail to frame a real balance or account grouping.
+- **Do** keep contour artwork clear of labels and controls.
 
 ### Don't:
-- **Don't** place decorative linework behind text or controls.
-- **Don't** use glass blur on cards, navigation or modal surfaces.
-- **Don't** encode a financial status with color alone.
-- **Don't** reveal another account in a staff view.
+- **Don't** show another account in a staff view.
+- **Don't** encode a ledger status by color alone.
+- **Don't** put contour lines behind text or controls.
+- **Don't** use color for a button or status without a clear task or meaning.

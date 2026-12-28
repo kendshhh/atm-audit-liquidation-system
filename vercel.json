@@ -1,7 +1,8 @@
 {
   "functions": {
-    "**/*.php": {
-      "runtime": "vercel-php@0.7.2"
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.2",
+      "includeFiles": "**/*.php"
     }
   },
   "routes": [
@@ -22,12 +23,19 @@
       "dest": "/exports/$1"
     },
     {
-      "src": "/(.*\\.php)(.*)",
-      "dest": "/$1$2"
+      "src": "/api(?:/.*)?$",
+      "status": 404
     },
     {
-      "src": "/(.*)",
-      "dest": "/index.php"
+      "src": "/(?<appPath>.*)",
+      "dest": "/api/index.php",
+      "transforms": [
+        {
+          "type": "request.path",
+          "op": "set",
+          "args": "/$appPath"
+        }
+      ]
     }
   ]
 }

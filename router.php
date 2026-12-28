@@ -15,7 +15,7 @@ if (in_array('..', $segments, true) || in_array('.', $segments, true)) {
 }
 
 $firstSegment = strtolower((string) ($segments[0] ?? ''));
-$blockedSegments = ['config', 'vendor', '.git', '.runtime'];
+$blockedSegments = ['api', 'config', 'vendor', '.git', '.runtime'];
 $blockedFiles = [
     '.env', '.env.example', '.env.development.example', '.gitignore', '.dockerignore', '.htaccess',
     'database.sql', 'seed.sql', 'composer.json', 'composer.lock', 'dockerfile', 'readme.md',

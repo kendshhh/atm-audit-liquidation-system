@@ -1,85 +1,120 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T12:12:59Z",
+  "generatedAt": "2026-12-28T21:35:00Z",
   "title": "Design System: VaultLedger",
   "extensions": {
     "colorMeta": {
-      "emerald": {
-        "role": "primary",
-        "displayName": "Emerald",
-        "canonical": "#167657",
+      "navy": {
+        "role": "neutral",
+        "displayName": "Night navy",
+        "canonical": "#10213E",
         "tonalRamp": [
-          "#082d22",
-          "#0e4b37",
-          "#167657",
-          "#33916f",
-          "#65ad8d",
-          "#9bcab3",
-          "#c4e1d1",
-          "#f0f8f3"
+          "#09152D",
+          "#10213E",
+          "#1A345A",
+          "#244875",
+          "#496B90",
+          "#8196AC",
+          "#BBC4CB",
+          "#F2F1EB"
         ]
       },
-      "forest-deep": {
-        "role": "neutral",
-        "displayName": "Deep forest",
-        "canonical": "#10362D",
+      "turquoise": {
+        "role": "primary",
+        "displayName": "Relief turquoise",
+        "canonical": "#087F83",
         "tonalRamp": [
-          "#071b16",
-          "#0a2821",
-          "#10362D",
-          "#2b5348",
-          "#55766c",
-          "#879e96",
-          "#bdc9c4",
-          "#f0f3f2"
+          "#063B43",
+          "#075F64",
+          "#087F83",
+          "#299A98",
+          "#61B8B1",
+          "#9AD3CB",
+          "#C5E5DE",
+          "#EFF8F4"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised chalk",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#17243B",
+          "#344157",
+          "#526078",
+          "#858D97",
+          "#B3B8B9",
+          "#D5D2C8",
+          "#E5E3DC",
+          "#FFFFFF"
+        ]
+      },
+      "coral": {
+        "role": "secondary",
+        "displayName": "Contour coral",
+        "canonical": "#C75642",
+        "tonalRamp": [
+          "#54241F",
+          "#873B31",
+          "#C75642",
+          "#D87561",
+          "#E69A89",
+          "#F0BCB0",
+          "#F6D9D2",
+          "#FCF1EE"
+        ]
+      },
+      "saffron": {
+        "role": "secondary",
+        "displayName": "Survey saffron",
+        "canonical": "#E2AD37",
+        "tonalRamp": [
+          "#4D390D",
+          "#816017",
+          "#B58421",
+          "#E2AD37",
+          "#E9C25F",
+          "#F0D58B",
+          "#F6E5B8",
+          "#FBF5E3"
         ]
       },
       "paper": {
         "role": "neutral",
-        "displayName": "Paper",
-        "canonical": "#F3F6F4",
+        "displayName": "Chalk paper",
+        "canonical": "#EBE8DF",
         "tonalRamp": [
-          "#17211c",
-          "#35413a",
-          "#59645e",
-          "#7d8781",
-          "#a0a8a3",
-          "#c1c8c4",
-          "#dce2de",
-          "#F3F6F4"
-        ]
-      },
-      "copper": {
-        "role": "secondary",
-        "displayName": "Copper",
-        "canonical": "#B66B32",
-        "tonalRamp": [
-          "#3c1d0a",
-          "#673713",
-          "#8e4d20",
-          "#B66B32",
-          "#c88656",
-          "#d9a581",
-          "#e9c5ad",
-          "#f8eee6"
+          "#17243B",
+          "#344157",
+          "#526078",
+          "#858D97",
+          "#B3B8B9",
+          "#D5D2C8",
+          "#E5E3DC",
+          "#FBFAF6"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Balance",
+        "displayName": "Atlas total",
         "purpose": "Tabular financial totals in the dashboard and account comparison."
       },
       "label": {
-        "displayName": "Ledger label",
+        "displayName": "Scope and ledger label",
         "purpose": "Compact scope, table and metadata labels."
       }
     },
     "shadows": [
       {
         "name": "ledger-card",
-        "value": "0 12px 32px rgba(20, 48, 38, 0.07)",
-        "purpose": "Separate a white work surface from the paper ground."
+        "value": "0 18px 38px rgba(19, 36, 61, 0.13), 0 3px 8px rgba(19, 36, 61, 0.07)",
+        "purpose": "Lift a chalk work surface from the paper ground."
+      },
+      {
+        "name": "balance-panel",
+        "value": "0 24px 48px rgba(14, 36, 65, 0.24), 0 5px 12px rgba(14, 36, 65, 0.13)",
+        "purpose": "Give the combined balance panel a deeper atlas layer."
       },
       {
         "name": "modal",
@@ -129,7 +164,7 @@
       "refersTo": "button-primary",
       "description": "Use for the main task action, such as adding a deposit.",
       "html": "<button class=\"ds-button-primary\">Add deposit</button>",
-      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #167657;border-radius:6px;background:#167657;color:#fff;font:680 13px system-ui,sans-serif}.ds-button-primary:hover{background:#164a3c;border-color:#164a3c}.ds-button-primary:focus-visible{outline:3px solid #65ad8d;outline-offset:2px}.ds-button-primary:active{background:#10362d}.ds-button-primary:disabled{opacity:.55;cursor:not-allowed}"
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #087f83;border-radius:8px;background:#087f83;color:#fff;font:680 13px system-ui,sans-serif;box-shadow:0 8px 16px rgba(8,127,131,.23)}.ds-button-primary:hover{background:#06676c;border-color:#06676c}.ds-button-primary:focus-visible{outline:3px solid #65c7bc;outline-offset:2px}.ds-button-primary:active{background:#075f64}.ds-button-primary:disabled{opacity:.55;cursor:not-allowed}"
     },
     {
       "name": "Secondary Button",
@@ -137,23 +172,23 @@
       "refersTo": "button-secondary",
       "description": "Use for a direct secondary route or cancel action.",
       "html": "<button class=\"ds-button-secondary\">View transfers</button>",
-      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #b9c8c0;border-radius:6px;background:#fff;color:#1a2722;font:680 13px system-ui,sans-serif}.ds-button-secondary:hover{background:#edf3f0;border-color:#167657}.ds-button-secondary:focus-visible{outline:3px solid #65ad8d;outline-offset:2px}.ds-button-secondary:active{background:#e0f1e9}.ds-button-secondary:disabled{opacity:.55;cursor:not-allowed}"
+      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #aab1b8;border-radius:8px;background:#fff;color:#17243b;font:680 13px system-ui,sans-serif}.ds-button-secondary:hover{background:#f0eee7;border-color:#087f83}.ds-button-secondary:focus-visible{outline:3px solid #65c7bc;outline-offset:2px}.ds-button-secondary:active{background:#d8ece8}.ds-button-secondary:disabled{opacity:.55;cursor:not-allowed}"
     },
     {
       "name": "Scope Chip",
       "kind": "chip",
       "refersTo": "scope-chip",
-      "description": "Show the account set that the current view can access.",
+      "description": "Show the account set the current view can access.",
       "html": "<span class=\"ds-scope-chip\">All ATM accounts</span>",
-      "css": ".ds-scope-chip{display:inline-flex;align-items:center;min-height:40px;padding:6px 11px;border:1px solid #b6d8c7;border-radius:6px;background:#e0f1e9;color:#167657;font:700 12px system-ui,sans-serif}"
+      "css": ".ds-scope-chip{display:inline-flex;align-items:center;min-height:40px;padding:9px 12px;border:1px solid rgba(8,127,131,.28);border-radius:999px;background:#d8ece8;color:#075f64;font:700 12px system-ui,sans-serif}"
     },
     {
       "name": "Ledger Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Hold a focused task or record summary on a white surface.",
+      "description": "Hold a focused task or record summary on a chalk surface.",
       "html": "<section class=\"ds-ledger-card\"><strong>Account total</strong><p>₱ 128,400.00</p></section>",
-      "css": ".ds-ledger-card{padding:22px;border:1px solid #d8e1dc;border-radius:10px;background:#fff;color:#1a2722;box-shadow:0 12px 32px rgba(20,48,38,.07);font:14px/1.5 system-ui,sans-serif}.ds-ledger-card strong{font-weight:720}.ds-ledger-card p{margin:8px 0 0;color:#167657;font-variant-numeric:tabular-nums;font-size:24px;font-weight:750}"
+      "css": ".ds-ledger-card{padding:24px;border:0;border-radius:14px;background:#fbfaf6;color:#17243b;box-shadow:0 18px 38px rgba(19,36,61,.13),0 3px 8px rgba(19,36,61,.07);font:14px/1.5 system-ui,sans-serif}.ds-ledger-card strong{font-weight:720}.ds-ledger-card p{margin:8px 0 0;color:#12666e;font-variant-numeric:tabular-nums;font-size:24px;font-weight:750}"
     },
     {
       "name": "Ledger Input",
@@ -161,15 +196,15 @@
       "refersTo": "form-control",
       "description": "Use for dates, account selection and transaction values.",
       "html": "<label class=\"ds-field\"><span>Amount</span><input type=\"text\" value=\"2500.00\"></label>",
-      "css": ".ds-field{display:grid;gap:6px;color:#1a2722;font:650 12px system-ui,sans-serif}.ds-field input{min-height:42px;padding:9px 12px;border:1px solid #b9c8c0;border-radius:6px;background:#fff;color:#1a2722;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-field input:focus-visible{outline:3px solid #9bcab3;border-color:#167657;outline-offset:1px}.ds-field input:disabled{background:#edf3f0;color:#5f6d67}"
+      "css": ".ds-field{display:grid;gap:6px;color:#17243b;font:650 12px system-ui,sans-serif}.ds-field input{min-height:42px;padding:9px 12px;border:1px solid #aab1b8;border-radius:8px;background:#fff;color:#17243b;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-field input:focus-visible{outline:3px solid #65c7bc;border-color:#087f83;outline-offset:1px}.ds-field input:disabled{background:#f0eee7;color:#526078}"
     },
     {
       "name": "Navigation Item",
       "kind": "nav",
       "refersTo": "navigation-active",
-      "description": "Group routes in the deep forest rail and mark the current page.",
+      "description": "Group routes in the deep navy rail and mark the current page.",
       "html": "<a class=\"ds-nav-item ds-nav-item-active\" href=\"#accounts\">Accounts</a>",
-      "css": ".ds-nav-item{display:flex;align-items:center;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:6px;color:#c0d1c8;font:600 13px system-ui,sans-serif;text-decoration:none}.ds-nav-item:hover{background:rgba(255,255,255,.08);color:#fff}.ds-nav-item-active{background:rgba(228,245,235,.12);border-color:rgba(200,232,213,.16);box-shadow:inset 3px 0 #70c39a;color:#fff}.ds-nav-item:focus-visible{outline:3px solid #9bcab3;outline-offset:2px}"
+      "css": ".ds-nav-item{display:flex;align-items:center;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:8px;color:#d0dae4;font:600 13px system-ui,sans-serif;text-decoration:none}.ds-nav-item:hover{background:rgba(255,255,255,.1);color:#fff}.ds-nav-item-active{background:#244b70;border-color:rgba(153,224,214,.3);box-shadow:0 6px 14px rgba(3,12,30,.24);color:#fff}.ds-nav-item:focus-visible{outline:3px solid #9bd9d1;outline-offset:2px}"
     },
     {
       "name": "Account Comparison Record",
@@ -177,41 +212,49 @@
       "refersTo": "account-row",
       "description": "Keep one account per row and align all financial values.",
       "html": "<div class=\"ds-account-row\"><strong>North ATM</strong><span>₱ 128,400.00</span><span>₱ 14,000.00 deposits</span></div>",
-      "css": ".ds-account-row{display:grid;grid-template-columns:minmax(160px,1.2fr) repeat(2,minmax(120px,1fr));gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid #d8e1dc;background:#fff;color:#1a2722;font:12px system-ui,sans-serif}.ds-account-row strong{font-weight:700}.ds-account-row span{font-variant-numeric:tabular-nums}.ds-account-row:hover{background:#edf3f0}"
+      "css": ".ds-account-row{display:grid;grid-template-columns:minmax(160px,1.2fr) repeat(2,minmax(120px,1fr));gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid #d5d2c8;background:#fbfaf6;color:#17243b;font:12px system-ui,sans-serif}.ds-account-row strong{font-weight:700}.ds-account-row span{font-variant-numeric:tabular-nums}.ds-account-row:hover{background:#d8ece8}"
+    },
+    {
+      "name": "Movement Plane",
+      "kind": "custom",
+      "refersTo": "summary-plane",
+      "description": "Separate deposits, payments and transfers in the balance overview.",
+      "html": "<div class=\"ds-movement-plane\"><span>Total deposits</span><strong>₱ 48,200.00</strong></div>",
+      "css": ".ds-movement-plane{display:grid;gap:4px;padding:13px 14px;border:1px solid #7cc5b8;border-radius:10px;background:#b9e4dc;color:#14243b;box-shadow:0 8px 16px rgba(4,21,38,.16);font:650 11px system-ui,sans-serif}.ds-movement-plane strong{font-size:19px;font-weight:730;font-variant-numeric:tabular-nums}"
     }
   ],
   "narrative": {
-    "northStar": "The Security Engraving",
-    "overview": "VaultLedger treats each balance and movement as a record that can be checked. The interface uses fine engraved rules, aligned figures and deliberate marks to make a comparison feel exact. Linework frames the information and stays out of its way.\n\nUse the same account language throughout the dashboard, ledgers, reports and settings. Admins compare all accounts in their scope; staff work within their assigned account. The central visual signature is a fine-line account mark paired with tabular monetary figures.",
+    "northStar": "Relief Atlas",
+    "overview": "VaultLedger maps money movement across accounts as raised layers. An admin sees the shared balance and the deposits, payments and transfers that shape it, then follows a comparison row into the account record. Staff get the same clear surface inside their assigned scope. The relief treatment marks important totals and category groupings; the ledger itself stays direct and easy to scan.\n\nKey Characteristics: deep navy navigation beside chalk work surfaces; turquoise, coral and saffron identify activity, selection and status; contour artwork frames the combined balance without crossing labels or figures; financial amounts use tabular numerals and ordinary controls retain familiar behavior.",
     "keyCharacteristics": [
-      "Engraved line detail with restrained use around balances and section boundaries",
-      "Cool ledger white, ink, emerald and copper",
-      "Flat surfaces, direct labels and aligned amounts",
-      "Clear all-account scope for admins and assigned-account scope for staff"
+      "Deep navy navigation beside chalk work surfaces.",
+      "Turquoise, coral and saffron identify activity, selection and status.",
+      "Layered contour artwork frames the combined balance without crossing its label or figures.",
+      "Financial amounts align with tabular numerals; ordinary controls retain familiar behavior."
     ],
     "rules": [
       {
-        "name": "Marked Figure",
-        "body": "Tabular figures carry the financial information; a line or status mark adds meaning only when it has a defined role.",
+        "name": "The Marked Movement Rule",
+        "body": "Color gives deposits, payments and transfers distinct visual lanes; status meaning always includes a readable label.",
         "section": "colors"
       }
     ],
     "dos": [
-      "Do use emerald for the primary action and account marks.",
-      "Do align monetary figures with tabular numerals.",
+      "Do use the turquoise, coral and saffron planes for movement categories consistently.",
+      "Do align financial values with tabular numerals.",
       "Do keep account scope visible in the global header.",
-      "Do use engraved line detail to frame a real balance or account grouping."
+      "Do keep contour artwork clear of labels and controls."
     ],
     "donts": [
-      "Don't place decorative linework behind text or controls.",
-      "Don't use glass blur on cards, navigation or modal surfaces.",
-      "Don't encode a financial status with color alone.",
-      "Don't reveal another account in a staff view."
+      "Don't show another account in a staff view.",
+      "Don't encode a ledger status by color alone.",
+      "Don't put contour lines behind text or controls.",
+      "Don't use color for a button or status without a clear task or meaning."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "71b7671f4046b031a05da856b879b0677d531ffa7c2a16d55d92c694445d6a1d"
+    "digest": "5e49c6ddff2f4180d9fc71d82fff4fc89b0f3470665618b00d10e016d7227824"
   }
 }

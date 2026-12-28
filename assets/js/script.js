@@ -34,6 +34,7 @@ function applyTheme(theme) {
     document.body.classList.toggle('theme-dark', theme === 'dark');
     localStorage.setItem('atm_theme', theme === 'dark' ? 'dark' : 'light');
     syncThemeButton();
+    document.dispatchEvent(new CustomEvent('vaultledger:themechange'));
 }
 
 function syncSidebarButton() {
@@ -471,27 +472,42 @@ if (reconcileAccount && reconcileActualBalance) {
 }
 
 if (window.Chart) {
+    window.vaultLedgerCharts = window.vaultLedgerCharts || [];
+    var chartTextColor = document.body.classList.contains('theme-dark') ? '#F5F2E9' : '#17243B';
     var balanceCanvas = document.getElementById('balanceChart');
     if (balanceCanvas) {
-        new Chart(balanceCanvas, {
+        var balanceChart = new Chart(balanceCanvas, {
             type: 'bar',
             data: {
                 labels: JSON.parse(balanceCanvas.dataset.labels || '[]').map(function (label) { return label.replace(' ATM Account', ''); }),
-                datasets: [{ label: 'Current Balance', data: JSON.parse(balanceCanvas.dataset.values || '[]'), backgroundColor: ['#7B8CFF', '#A78BFA'], borderRadius: 14 }]
+                datasets: [{ label: 'Current Balance', data: JSON.parse(balanceCanvas.dataset.values || '[]'), backgroundColor: ['#087F83', '#E2AD37', '#C75642', '#244875', '#4BC4B6'], borderRadius: 10, borderSkipped: false }]
             },
-            options: { plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
+            options: { color: chartTextColor, plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
         });
+        window.vaultLedgerCharts.push(balanceChart);
     }
 
     var paymentCanvas = document.getElementById('paymentChart');
     if (paymentCanvas) {
-        new Chart(paymentCanvas, {
+        var paymentChart = new Chart(paymentCanvas, {
             type: 'doughnut',
             data: {
                 labels: ['Paid', 'Pending', 'Not Yet Paid', 'Partially Paid', 'Saved', 'Borrowed'],
-                datasets: [{ data: JSON.parse(paymentCanvas.dataset.values || '[]'), backgroundColor: ['#7ED6A7', '#F6C177', '#E5E7EB', '#A78BFA', '#93C5FD', '#FDBA74'], borderWidth: 0 }]
+                datasets: [{ data: JSON.parse(paymentCanvas.dataset.values || '[]'), backgroundColor: ['#087F83', '#E2AD37', '#C7CDD0', '#C75642', '#244875', '#A2694B'], borderWidth: 0 }]
             },
-            options: { cutout: '64%', plugins: { legend: { position: 'bottom' } }, responsive: true, maintainAspectRatio: false }
+            options: { color: chartTextColor, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } }, responsive: true, maintainAspectRatio: false }
         });
+        window.vaultLedgerCharts.push(paymentChart);
     }
+
+    document.addEventListener('vaultledger:themechange', function () {
+        var color = document.body.classList.contains('theme-dark') ? '#F5F2E9' : '#17243B';
+        window.vaultLedgerCharts.forEach(function (chart) {
+            chart.options.color = color;
+            if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+                chart.options.plugins.legend.labels.color = color;
+            }
+            chart.update('none');
+        });
+    });
 }
